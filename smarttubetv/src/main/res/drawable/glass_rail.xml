@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Floating nav rail: a single glass surface behind the side navigation,
+     inset so the rail visibly floats above the ambient background. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:left="6dp"
+        android:right="10dp"
+        android:top="10dp"
+        android:bottom="10dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/kutube_rail_radius" />
+            <gradient
+                android:angle="270"
+                android:startColor="@color/kutube_glass"
+                android:centerColor="@color/kutube_surface"
+                android:endColor="@color/kutube_surface" />
+            <stroke
+                android:width="1dp"
+                android:color="@color/kutube_border" />
+        </shape>
+    </item>
+    <item
+        android:left="7dp"
+        android:right="11dp"
+        android:top="11dp"
+        android:height="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/kutube_rail_radius" />
+            <solid android:color="@color/kutube_sheen" />
+        </shape>
+    </item>
+</layer-list>

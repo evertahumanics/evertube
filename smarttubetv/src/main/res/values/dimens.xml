@@ -81,12 +81,14 @@
     You can also override ShadowOverlayHelper.Options createShadowOverlayOptions() in
     ListRowPresenter which gives you some ability to change corner radius and focused and unfocused z.
     -->
-    <dimen name="lb_rounded_rect_corner_radius">16dp</dimen>
+    <dimen name="lb_rounded_rect_corner_radius">18dp</dimen>
 
-    <!-- kuTube: Liquid Glass geometry -->
-    <dimen name="kutube_card_corner_radius">16dp</dimen>
-    <dimen name="kutube_glass_corner_radius">28dp</dimen>
-    <dimen name="kutube_card_gap">10dp</dimen>
+    <!-- kuTube: Liquid Glass geometry (14-22dp cards, softer panels) -->
+    <dimen name="kutube_card_corner_radius">18dp</dimen>
+    <dimen name="kutube_panel_radius">28dp</dimen>
+    <dimen name="kutube_rail_radius">24dp</dimen>
+    <dimen name="kutube_pill_radius">100dp</dimen>
+    <dimen name="kutube_card_gap">12dp</dimen>
 
     <!-- MOD: Zoom factor of focused button (SearchOrbView, default: 120%) -->
     <!--<item name="lb_search_orb_focused_zoom" type="fraction">120%</item>-->

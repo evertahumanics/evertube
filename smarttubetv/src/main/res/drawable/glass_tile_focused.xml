@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Focused settings tile: brighter glass plus accent edge. -->
+<!-- Settings tile, focused: brighter glass and a soft accent edge. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <corners android:radius="20dp" />
+            <corners android:radius="@dimen/kutube_panel_radius" />
             <gradient
                 android:angle="270"
-                android:startColor="@color/kutube_glass_3"
-                android:endColor="@color/kutube_glass_2" />
+                android:startColor="@color/kutube_glass_strong"
+                android:endColor="@color/kutube_glass" />
             <stroke
                 android:width="2dp"
-                android:color="@color/kutube_glass_stroke_bright" />
+                android:color="@color/kutube_accent_soft" />
         </shape>
     </item>
 </layer-list>

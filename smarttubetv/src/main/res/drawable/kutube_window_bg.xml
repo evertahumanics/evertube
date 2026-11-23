@@ -1,37 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- kuTube: soft studio backdrop. Deep charcoal with two low-alpha light blooms
-     so glass surfaces have something to refract. -->
+<!-- kuTube: softly lit navy environment.
+     A flat base plus three very low-alpha light blooms (blue, violet, indigo)
+     positioned behind the main surfaces so glass components have something
+     atmospheric to sit on. Nothing here is strong enough to fight the text. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Base: navy, barely lifting towards the top -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:angle="270"
-                android:startColor="@color/kutube_bg_top"
-                android:endColor="@color/kutube_bg_bottom"
+                android:startColor="@color/kutube_bg_secondary"
+                android:centerColor="@color/kutube_bg"
+                android:endColor="@color/kutube_bg"
                 android:type="linear" />
         </shape>
     </item>
 
+    <!-- Blue bloom, upper left: the primary light source -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:type="radial"
-                android:centerX="0.18"
+                android:centerX="0.42"
                 android:centerY="0.04"
-                android:gradientRadius="820dp"
-                android:startColor="@color/kutube_glow_red"
+                android:gradientRadius="1500dp"
+                android:startColor="@color/kutube_glow_blue"
                 android:endColor="@android:color/transparent" />
         </shape>
     </item>
 
+    <!-- Indigo wash through the middle -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.52"
+                android:centerY="0.55"
+                android:gradientRadius="1600dp"
+                android:startColor="@color/kutube_glow_indigo"
+                android:endColor="@android:color/transparent" />
+        </shape>
+    </item>
+
+    <!-- Violet bloom, lower right -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:type="radial"
                 android:centerX="0.86"
-                android:centerY="0.96"
-                android:gradientRadius="760dp"
+                android:centerY="0.95"
+                android:gradientRadius="1300dp"
                 android:startColor="@color/kutube_glow_violet"
                 android:endColor="@android:color/transparent" />
         </shape>

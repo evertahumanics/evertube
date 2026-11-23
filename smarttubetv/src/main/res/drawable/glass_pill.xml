@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Capsule used for the focused sidebar entry and chips. -->
+<!-- Capsule chip: active nav item, filter chips, small controls. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <corners android:radius="100dp" />
+            <corners android:radius="@dimen/kutube_pill_radius" />
             <gradient
                 android:angle="270"
-                android:startColor="@color/kutube_glass_3"
-                android:endColor="@color/kutube_glass_2" />
+                android:startColor="@color/kutube_glass"
+                android:endColor="@color/kutube_surface" />
             <stroke
                 android:width="1dp"
-                android:color="@color/kutube_glass_stroke" />
+                android:color="@color/kutube_border" />
         </shape>
     </item>
 </layer-list>

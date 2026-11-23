@@ -136,14 +136,17 @@ public class VideoCardPresenter extends LongClickPresenter {
      * edge, with a hairline specular border when the card has focus.
      */
     private Drawable createGlassCaption(Context context, boolean selected) {
-        int top = ContextCompat.getColor(context, selected ? R.color.kutube_glass_1 : android.R.color.transparent);
-        int bottom = ContextCompat.getColor(context, selected ? R.color.kutube_glass_3 : R.color.kutube_glass_1);
+        // Brighter at the top edge, like light catching the lip of a glass shelf.
+        int top = ContextCompat.getColor(context,
+                selected ? R.color.kutube_glass_strong : R.color.kutube_surface);
+        int bottom = ContextCompat.getColor(context,
+                selected ? R.color.kutube_glass : R.color.kutube_surface);
 
         GradientDrawable caption = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{ top, bottom });
         caption.setShape(GradientDrawable.RECTANGLE);
         caption.setStroke(dp(context, 1), ContextCompat.getColor(context,
-                selected ? R.color.kutube_glass_stroke_bright : R.color.kutube_glass_stroke));
+                selected ? R.color.kutube_accent_soft : R.color.kutube_border_soft));
         return caption;
     }
 

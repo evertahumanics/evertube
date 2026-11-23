@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Focus ring for cards: bright specular outline on a frosted base, so the
-     thumbnail keeps its colour while still reading as glass. -->
+<!-- Focus ring for video cards: a soft accent outline that reads as the light
+     catching a glass edge, not a neon glow. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
@@ -8,7 +8,7 @@
             <solid android:color="@android:color/transparent" />
             <stroke
                 android:width="2dp"
-                android:color="@color/kutube_glass_stroke_bright" />
+                android:color="@color/kutube_accent" />
         </shape>
     </item>
 </layer-list>

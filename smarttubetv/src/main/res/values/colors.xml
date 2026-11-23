@@ -70,26 +70,44 @@
     <color name="lb_speech_orb_not_recording_icon">@color/orb_icon_color</color>
 
     <!-- ============================================================ -->
-    <!-- kuTube: Liquid Glass palette                                  -->
-    <!-- Translucent white layers stacked over a deep, softly lit base. -->
+    <!-- kuTube design tokens: dark navy + blue/violet Liquid Glass    -->
+    <!-- Alpha steps map to a deliberate hierarchy: surface < glass   -->
+    <!-- < glassStrong. Every panel reuses these, never raw hex.       -->
     <!-- ============================================================ -->
-    <color name="kutube_bg_top">#141419</color>
-    <color name="kutube_bg_bottom">#050507</color>
-    <color name="kutube_glow_red">#33FF2D48</color>
-    <color name="kutube_glow_violet">#22120A2E</color>
 
-    <!-- Glass surfaces: white at low alpha so the backdrop shimmers through -->
-    <color name="kutube_glass_1">#0FFFFFFF</color>
-    <color name="kutube_glass_2">#1AFFFFFF</color>
-    <color name="kutube_glass_3">#2BFFFFFF</color>
-    <color name="kutube_glass_stroke">#26FFFFFF</color>
-    <color name="kutube_glass_stroke_bright">#8CFFFFFF</color>
-    <color name="kutube_glass_sheen">#40FFFFFF</color>
-    <color name="kutube_scrim">#59000000</color>
+    <!-- Base environment -->
+    <color name="kutube_bg">#080D19</color>
+    <color name="kutube_bg_secondary">#0C1424</color>
+    <color name="kutube_bg_elevated">#0B1220</color>
 
-    <!-- Accent + type -->
-    <color name="kutube_accent">#FF2D48</color>
-    <color name="kutube_accent_soft">#66FF2D48</color>
-    <color name="kutube_text_primary">#F5F5F7</color>
-    <color name="kutube_text_secondary">#A9A9B4</color>
+    <!-- Ambient light sources: soft blue, violet and indigo blooms -->
+    <color name="kutube_glow_blue">#1F2F6BD8</color>
+    <color name="kutube_glow_violet">#1A6D4BD1</color>
+    <color name="kutube_glow_indigo">#142E7BEA</color>
+
+    <!-- Glass hierarchy -->
+    <color name="kutube_surface">#0FFFFFFF</color>
+    <color name="kutube_glass">#17FFFFFF</color>
+    <color name="kutube_glass_strong">#24FFFFFF</color>
+    <color name="kutube_glass_max">#2EFFFFFF</color>
+    <color name="kutube_border">#24FFFFFF</color>
+    <color name="kutube_border_soft">#14FFFFFF</color>
+    <color name="kutube_border_bright">#8CFFFFFF</color>
+    <color name="kutube_sheen">#1FFFFFFF</color>
+    <color name="kutube_scrim">#66070B14</color>
+
+    <!-- Type -->
+    <color name="kutube_text_primary">#F5F7FF</color>
+    <color name="kutube_text_secondary">#AAB4C8</color>
+    <color name="kutube_text_muted">#94A0B6</color>
+
+    <!-- Accents -->
+    <color name="kutube_accent">#75A9FF</color>
+    <color name="kutube_accent_purple">#A78BFA</color>
+    <color name="kutube_accent_soft">#5975A9FF</color>
+    <color name="kutube_accent_glow">#6675A9FF</color>
+
+    <!-- Search field (overrides the leanback defaults) -->
+    <color name="lb_search_bar_text">@color/kutube_text_primary</color>
+    <color name="lb_search_bar_hint">@color/kutube_text_muted</color>
 </resources>
