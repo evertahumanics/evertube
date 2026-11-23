@@ -248,4 +248,43 @@
         <item name="cardSelectedBackground">@color/card_selected_background_white_grey</item>
     </style>
     <!--  End Color scheme: Dark Blue (OLED)  -->
+
+    <!-- ============================================================ -->
+    <!--  Color scheme: Liquid Glass (kuTube default)                  -->
+    <!--  Frosted translucent surfaces over a softly lit charcoal base. -->
+    <!-- ============================================================ -->
+    <style name="App.Theme.Glass.Browse" parent="App.Theme.Leanback.Browse">
+        <item name="android:windowBackground">@drawable/kutube_window_bg</item>
+        <item name="brandColor">@color/kutube_glass_1</item>
+        <item name="brandAccentColor">@color/kutube_accent</item>
+        <!-- Let the window backdrop show through the rows -->
+        <item name="shelfBackground">@android:color/transparent</item>
+        <item name="cardDefaultBackground">@color/kutube_glass_1</item>
+        <item name="cardSelectedBackground">@color/kutube_glass_3</item>
+        <item name="cardProgressStyle">@style/ProgressBarHorizontal.Glass</item>
+        <item name="appLogo">@mipmap/app_logo_kutube</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/kutube_accent</item>
+    </style>
+    <style name="App.Theme.Glass.Player" parent="App.Theme.Leanback.Player">
+        <item name="playbackProgressPrimaryColor">@color/kutube_accent</item>
+        <item name="playbackProgressSecondaryColor">@color/kutube_accent_soft</item>
+        <item name="playbackControlsIconHighlightColor">@color/kutube_text_primary</item>
+        <item name="cardProgressStyle">@style/ProgressBarHorizontal.Glass</item>
+        <item name="shelfBackground">@android:color/transparent</item>
+        <item name="cardDefaultBackground">@color/kutube_glass_2</item>
+        <item name="cardSelectedBackground">@color/kutube_glass_3</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/kutube_accent</item>
+    </style>
+    <style name="App.Theme.Glass.Preferences" parent="App.Theme.Leanback.Preferences">
+        <item name="android:colorPrimary" tools:targetApi="21">@color/kutube_bg_top</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/kutube_accent</item>
+    </style>
+    <style name="App.Theme.Glass.GuidedStep" parent="App.Theme.Leanback.GuidedStep">
+        <item name="android:windowBackground">@drawable/kutube_window_bg</item>
+        <item name="shelfBackground">@android:color/transparent</item>
+    </style>
+    <style name="ProgressBarHorizontal.Glass" parent="@android:style/Widget.ProgressBar.Horizontal">
+        <item name="android:progressDrawable">@drawable/progress_bar_glass</item>
+    </style>
+    <!--  End Color scheme: Liquid Glass  -->
 </resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- kuTube: soft studio backdrop. Deep charcoal with two low-alpha light blooms
+     so glass surfaces have something to refract. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="@color/kutube_bg_top"
+                android:endColor="@color/kutube_bg_bottom"
+                android:type="linear" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.18"
+                android:centerY="0.04"
+                android:gradientRadius="820dp"
+                android:startColor="@color/kutube_glow_red"
+                android:endColor="@android:color/transparent" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.86"
+                android:centerY="0.96"
+                android:gradientRadius="760dp"
+                android:startColor="@color/kutube_glow_violet"
+                android:endColor="@android:color/transparent" />
+        </shape>
+    </item>
+
+</layer-list>

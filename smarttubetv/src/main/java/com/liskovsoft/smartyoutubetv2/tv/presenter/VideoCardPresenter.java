@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.os.Build.VERSION;
 import android.util.Pair;
 import android.view.View;
@@ -22,6 +24,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData.ColorScheme;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.LongClickPresenter;
@@ -43,6 +46,7 @@ public class VideoCardPresenter extends LongClickPresenter {
     private int mThumbQuality;
     private int mWidth;
     private int mHeight;
+    private ColorScheme mColorScheme;
 
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
@@ -57,6 +61,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         mSelectedTextColor =
                 ContextCompat.getColor(context, R.color.card_selected_text_grey);
 
+        mColorScheme = MainUIData.instance(context).getColorScheme();
         mCardPreviewType = getCardPreviewType(context);
         mThumbQuality = getThumbQuality(context);
 
@@ -88,11 +93,16 @@ public class VideoCardPresenter extends LongClickPresenter {
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
+        if (mColorScheme != null && mColorScheme.isGlass) {
+            applyGlassFocusRing(cardView);
+        }
+
         updateCardBackgroundColor(cardView, false);
         return new ViewHolder(cardView);
     }
 
     private void updateCardBackgroundColor(ComplexImageCardView view, boolean selected) {
+        boolean glass = mColorScheme != null && mColorScheme.isGlass;
         int backgroundColor = selected ? mSelectedBackgroundColor : mDefaultBackgroundColor;
         int textColor = selected ? mSelectedTextColor : mDefaultTextColor;
 
@@ -103,17 +113,50 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         View infoField = view.findViewById(R.id.info_field);
         if (infoField != null) {
-            infoField.setBackgroundColor(backgroundColor);
+            if (glass) {
+                // Frosted caption bar fused to the rounded thumbnail.
+                infoField.setBackground(createGlassCaption(infoField.getContext(), selected));
+            } else {
+                infoField.setBackgroundColor(backgroundColor);
+            }
         }
 
         TextView titleText = view.findViewById(R.id.title_text);
         if (titleText != null) {
-            titleText.setTextColor(textColor);
+            titleText.setTextColor(glass ? ContextCompat.getColor(view.getContext(), R.color.kutube_text_primary) : textColor);
         }
         TextView contentText = view.findViewById(R.id.content_text);
         if (contentText != null) {
-            contentText.setTextColor(textColor);
+            contentText.setTextColor(glass ? ContextCompat.getColor(view.getContext(), R.color.kutube_text_secondary) : textColor);
         }
+    }
+
+    /**
+     * Liquid Glass caption: a translucent sheet that fades in from the thumbnail
+     * edge, with a hairline specular border when the card has focus.
+     */
+    private Drawable createGlassCaption(Context context, boolean selected) {
+        int top = ContextCompat.getColor(context, selected ? R.color.kutube_glass_1 : android.R.color.transparent);
+        int bottom = ContextCompat.getColor(context, selected ? R.color.kutube_glass_3 : R.color.kutube_glass_1);
+
+        GradientDrawable caption = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{ top, bottom });
+        caption.setShape(GradientDrawable.RECTANGLE);
+        caption.setStroke(dp(context, 1), ContextCompat.getColor(context,
+                selected ? R.color.kutube_glass_stroke_bright : R.color.kutube_glass_stroke));
+        return caption;
+    }
+
+    private void applyGlassFocusRing(ComplexImageCardView cardView) {
+        StateListDrawable ring = new StateListDrawable();
+        ring.addState(new int[]{android.R.attr.state_focused},
+                ContextCompat.getDrawable(cardView.getContext(), R.drawable.card_focus_ring));
+        ring.addState(new int[]{}, null);
+        cardView.setForeground(ring);
+    }
+
+    private int dp(Context context, int value) {
+        return Math.round(value * context.getResources().getDisplayMetrics().density);
     }
 
     @Override

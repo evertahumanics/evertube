@@ -373,6 +373,13 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     private void initColorSchemes() {
+        // kuTube: Liquid Glass is the default look, so it goes first (index 0).
+        mColorSchemes.add(new ColorScheme(
+                R.string.color_scheme_glass,
+                "App.Theme.Glass.Player",
+                "App.Theme.Glass.Browse",
+                "App.Theme.Glass.Preferences",
+                mContext));
         mColorSchemes.add(new ColorScheme(
                 R.string.color_scheme_teal,
                 null,
@@ -507,6 +514,8 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         public final int playerThemeResId;
         public final int browseThemeResId;
         public final int settingsThemeResId;
+        /** True for the frosted "Liquid Glass" look, which needs translucent surfaces. */
+        public final boolean isGlass;
 
         public ColorScheme(int nameResId,
                            String playerTheme,
@@ -517,6 +526,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
             this.playerThemeResId = Helpers.getResourceId(playerTheme, "style", context);
             this.browseThemeResId = Helpers.getResourceId(browseTheme, "style", context);
             this.settingsThemeResId = Helpers.getResourceId(settingsTheme, "style", context);
+            this.isGlass = browseTheme != null && browseTheme.startsWith("App.Theme.Glass");
         }
     }
 

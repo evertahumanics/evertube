@@ -35,25 +35,42 @@ public class SettingsCardPresenter extends Presenter {
         mSelectedTextColor =
                 ContextCompat.getColor(context, R.color.card_selected_text_grey);
 
+        boolean glass = MainUIData.instance(context).getColorScheme().isGlass;
+
         @SuppressLint("InflateParams")
         View container = LayoutInflater.from(context).inflate(R.layout.settings_card, null);
-        container.setBackgroundColor(mDefaultBackgroundColor);
+        if (glass) {
+            container.setBackground(ContextCompat.getDrawable(context, R.drawable.glass_tile));
+        } else {
+            container.setBackgroundColor(mDefaultBackgroundColor);
+        }
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    container.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
 
         TextView textView = container.findViewById(R.id.settings_title);
-        textView.setBackgroundColor(mDefaultBackgroundColor);
-        textView.setTextColor(mDefaultTextColor);
+        if (glass) {
+            textView.setBackgroundColor(ContextCompat.getColor(context, android.R.color.transparent));
+            textView.setTextColor(ContextCompat.getColor(context, R.color.kutube_text_primary));
+        } else {
+            textView.setBackgroundColor(mDefaultBackgroundColor);
+            textView.setTextColor(mDefaultTextColor);
+        }
 
         ViewUtil.setTextScrollSpeed(textView, getCardTextScrollSpeed(context));
 
         container.setOnFocusChangeListener((v, hasFocus) -> {
-            int backgroundColor = hasFocus ? mSelectedBackgroundColor : mDefaultBackgroundColor;
-            int textColor = hasFocus ? mSelectedTextColor : mDefaultTextColor;
-            
-            textView.setBackgroundColor(backgroundColor);
-            textView.setTextColor(textColor);
+            if (glass) {
+                container.setBackground(ContextCompat.getDrawable(context, hasFocus
+                        ? R.drawable.glass_tile_focused : R.drawable.glass_tile));
+                textView.setTextColor(ContextCompat.getColor(context, R.color.kutube_text_primary));
+            } else {
+                int backgroundColor = hasFocus ? mSelectedBackgroundColor : mDefaultBackgroundColor;
+                int textColor = hasFocus ? mSelectedTextColor : mDefaultTextColor;
+
+                textView.setBackgroundColor(backgroundColor);
+                textView.setTextColor(textColor);
+            }
 
             if (hasFocus) {
                 ViewUtil.enableMarquee(textView);

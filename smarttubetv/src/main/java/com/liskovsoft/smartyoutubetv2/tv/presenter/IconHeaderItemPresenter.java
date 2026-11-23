@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
 import android.content.Context;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.StateListDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,6 +22,7 @@ import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
@@ -46,8 +48,28 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
 
         View view = inflater.inflate(R.layout.icon_header_item, null);
         view.setAlpha(mUnselectedAlpha); // Initialize icons to be at half-opacity.
+        applyGlassRail(view);
 
         return new ViewHolder(view);
+    }
+
+    /**
+     * kuTube: the sidebar gets floating frosted pills instead of a flat highlight,
+     * so the focused section reads as a piece of glass on the rail.
+     */
+    private void applyGlassRail(View view) {
+        Context context = view.getContext();
+        if (!MainUIData.instance(context).getColorScheme().isGlass) {
+            return;
+        }
+
+        StateListDrawable rail = new StateListDrawable();
+        rail.addState(new int[]{android.R.attr.state_focused},
+                ContextCompat.getDrawable(context, R.drawable.glass_header_focus));
+        rail.addState(new int[]{android.R.attr.state_selected},
+                ContextCompat.getDrawable(context, R.drawable.glass_header_selected));
+        rail.addState(new int[]{}, null);
+        view.setBackground(rail);
     }
 
     @Override

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Liquid Glass panel: frosted translucent fill, brighter top edge (sheen),
+     hairline specular border all around. Used by dialogs, OSD and side panels. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/kutube_glass_corner_radius" />
+            <gradient
+                android:angle="270"
+                android:startColor="@color/kutube_glass_3"
+                android:centerColor="@color/kutube_glass_2"
+                android:endColor="@color/kutube_glass_1" />
+            <stroke
+                android:width="1dp"
+                android:color="@color/kutube_glass_stroke" />
+        </shape>
+    </item>
+
+    <!-- Specular highlight along the top edge -->
+    <item
+        android:gravity="top"
+        android:height="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/kutube_glass_corner_radius" />
+            <solid android:color="@color/kutube_glass_sheen" />
+        </shape>
+    </item>
+
+</layer-list>

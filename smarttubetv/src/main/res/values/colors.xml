@@ -68,4 +68,28 @@
     <color name="lb_speech_orb_not_recording">@color/orb_color</color>
     <color name="lb_speech_orb_not_recording_pulsed">@color/orb_bright_color</color>
     <color name="lb_speech_orb_not_recording_icon">@color/orb_icon_color</color>
+
+    <!-- ============================================================ -->
+    <!-- kuTube: Liquid Glass palette                                  -->
+    <!-- Translucent white layers stacked over a deep, softly lit base. -->
+    <!-- ============================================================ -->
+    <color name="kutube_bg_top">#141419</color>
+    <color name="kutube_bg_bottom">#050507</color>
+    <color name="kutube_glow_red">#33FF2D48</color>
+    <color name="kutube_glow_violet">#22120A2E</color>
+
+    <!-- Glass surfaces: white at low alpha so the backdrop shimmers through -->
+    <color name="kutube_glass_1">#0FFFFFFF</color>
+    <color name="kutube_glass_2">#1AFFFFFF</color>
+    <color name="kutube_glass_3">#2BFFFFFF</color>
+    <color name="kutube_glass_stroke">#26FFFFFF</color>
+    <color name="kutube_glass_stroke_bright">#8CFFFFFF</color>
+    <color name="kutube_glass_sheen">#40FFFFFF</color>
+    <color name="kutube_scrim">#59000000</color>
+
+    <!-- Accent + type -->
+    <color name="kutube_accent">#FF2D48</color>
+    <color name="kutube_accent_soft">#66FF2D48</color>
+    <color name="kutube_text_primary">#F5F5F7</color>
+    <color name="kutube_text_secondary">#A9A9B4</color>
 </resources>
