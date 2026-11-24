@@ -109,6 +109,35 @@ public class VideoCardPresenter extends LongClickPresenter {
         return new ViewHolder(cardView);
     }
 
+
+    /**
+     * "channel • 82M views • 1 month ago" -> "82M views • 1 month ago".
+     * The card shows the channel on its own line and the rest underneath.
+     */
+    private String buildMetaLine(CharSequence secondTitle) {
+        if (secondTitle == null) {
+            return "";
+        }
+
+        String[] parts = secondTitle.toString().split("\u2022");
+        if (parts.length <= 1) {
+            return "";
+        }
+
+        StringBuilder meta = new StringBuilder();
+        for (int i = 1; i < parts.length; i++) {
+            String part = parts[i].trim();
+            if (part.isEmpty()) {
+                continue;
+            }
+            if (meta.length() > 0) {
+                meta.append(" \u2022 ");
+            }
+            meta.append(part);
+        }
+        return meta.toString();
+    }
+
     private void updateCardBackgroundColor(ComplexImageCardView view, boolean selected) {
         boolean glass = mColorScheme != null && mColorScheme.isGlass;
         int backgroundColor = selected ? mSelectedBackgroundColor : mDefaultBackgroundColor;
@@ -131,30 +160,24 @@ public class VideoCardPresenter extends LongClickPresenter {
             }
         }
 
-        // The focused shelf is light glass, so its text must be dark. Using the
-        // stock grey here put dark text on a translucent dark caption (invisible).
+        Context context = view.getContext();
+
         if (glass) {
-            // Both caption states are dark translucent glass, so the text stays white.
-            int glassTextColor = ContextCompat.getColor(view.getContext(), R.color.kutube_text_primary);
-            TextView titleText = view.findViewById(R.id.title_text);
-            if (titleText != null) {
-                titleText.setTextColor(glassTextColor);
-            }
-            TextView contentText = view.findViewById(R.id.content_text);
-            if (contentText != null) {
-                contentText.setTextColor(glassTextColor);
-            }
+            // Both caption states are dark glass, so the whole text block stays light.
+            view.setCardTextColors(
+                    ContextCompat.getColor(context, R.color.kutube_text_primary),
+                    ContextCompat.getColor(context, R.color.kutube_text_secondary),
+                    ContextCompat.getColor(context, R.color.kutube_text_muted));
             return;
         }
 
-        TextView titleText = view.findViewById(R.id.title_text);
-        if (titleText != null) {
-            titleText.setTextColor(textColor);
-        }
-        TextView contentText = view.findViewById(R.id.content_text);
-        if (contentText != null) {
-            contentText.setTextColor(textColor);
-        }
+        // Opaque schemes invert to dark text on the selected (light) shelf.
+        view.setCardTextColors(
+                textColor,
+                selected ? ContextCompat.getColor(context, R.color.card_selected_text_grey)
+                        : ContextCompat.getColor(context, R.color.lb_basic_card_content_text_color),
+                selected ? ContextCompat.getColor(context, R.color.card_selected_text_grey)
+                        : ContextCompat.getColor(context, R.color.lb_basic_card_content_text_color));
     }
 
     @Override
@@ -166,8 +189,9 @@ public class VideoCardPresenter extends LongClickPresenter {
         ComplexImageCardView cardView = (ComplexImageCardView) viewHolder.view;
         Context context = cardView.getContext();
 
-        cardView.setTitleText(video.getTitle());
-        cardView.setContentText(video.getSecondTitle());
+        String channel = video.getAuthor();
+        String meta = buildMetaLine(video.getSecondTitle());
+        cardView.bindCardText(video.getTitle(), channel, meta);
         // Count progress that very close to zero. E.g. when user closed video immediately.
         cardView.setProgress(video.percentWatched > 0 && video.percentWatched < 1 ? 1 : Math.round(video.percentWatched));
         cardView.setBadgeText(

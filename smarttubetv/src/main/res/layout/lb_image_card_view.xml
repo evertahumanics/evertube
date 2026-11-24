@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- MOD: add image wrapper, move layout_viewType attr from the main image -->
-
+<!-- kuTube video card: 16:9 thumbnail with a text-only information area.
+     Leanback's own title/content views are still inflated into info_field by
+     ImageCardView, but ComplexImageCardView hides them and binds these views
+     instead, so the card matches the reference layout exactly. -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
-       xmlns:app="http://schemas.android.com/apk/res-auto">
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <!-- NOTE: layout_viewType moved from the nested main image -->
     <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview.ComplexImageView
@@ -14,7 +16,64 @@
 
     <androidx.leanback.widget.NonOverlappingRelativeLayout
         android:id="@+id/info_field"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/kutube_card_info_height"
         style="?attr/imageCardViewInfoAreaStyle">
-    </androidx.leanback.widget.NonOverlappingRelativeLayout>
 
+        <TextView
+            android:id="@+id/card_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_alignParentStart="true"
+            android:layout_marginEnd="36dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:lineSpacingExtra="2dp"
+            android:maxLines="2"
+            android:textColor="@color/kutube_text_primary"
+            android:textSize="@dimen/kutube_card_title_text_size" />
+
+        <ImageView
+            android:id="@+id/card_menu"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_alignParentEnd="true"
+            android:layout_alignParentTop="true"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/header_icon"
+            android:padding="5dp"
+            android:src="@drawable/ic_more_vert"
+            app:tint="@color/kutube_text_secondary" />
+
+        <TextView
+            android:id="@+id/card_channel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/card_title"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="@dimen/kutube_card_line_gap"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/kutube_text_secondary"
+            android:textSize="@dimen/kutube_card_channel_text_size" />
+
+        <TextView
+            android:id="@+id/card_meta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/card_channel"
+            android:layout_alignParentStart="true"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/kutube_text_muted"
+            android:textSize="@dimen/kutube_card_meta_text_size" />
+
+    </androidx.leanback.widget.NonOverlappingRelativeLayout>
 </merge>

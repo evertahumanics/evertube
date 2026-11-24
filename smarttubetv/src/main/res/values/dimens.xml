@@ -3,8 +3,8 @@
     <!-- Default, same as xhdpi -->
     <!-- 320dpi, Amazon Fire TV Stick -->
 
-    <dimen name="card_width">200dp</dimen>
-    <dimen name="card_height">110dp</dimen>
+    <dimen name="card_width">240dp</dimen>
+    <dimen name="card_height">135dp</dimen>
     <!-- text_badge_image_view.xml, default: 12sp -->
     <dimen name="card_badge_text_size">14sp</dimen>
 
@@ -81,11 +81,18 @@
     You can also override ShadowOverlayHelper.Options createShadowOverlayOptions() in
     ListRowPresenter which gives you some ability to change corner radius and focused and unfocused z.
     -->
-    <dimen name="lb_rounded_rect_corner_radius">18dp</dimen>
+    <dimen name="lb_rounded_rect_corner_radius">22dp</dimen>
 
     <!-- kuTube: compact vertical navigation rail -->
+    <!-- kuTube video card: text-only info area, no avatars -->
+    <dimen name="kutube_card_info_height">104dp</dimen>
+    <dimen name="kutube_card_title_text_size">19sp</dimen>
+    <dimen name="kutube_card_channel_text_size">13sp</dimen>
+    <dimen name="kutube_card_meta_text_size">12sp</dimen>
+    <dimen name="kutube_card_line_gap">6dp</dimen>
+
     <!-- kuTube: Liquid Glass geometry (14-22dp cards, softer panels) -->
-    <dimen name="kutube_card_corner_radius">18dp</dimen>
+    <dimen name="kutube_card_corner_radius">22dp</dimen>
     <dimen name="kutube_panel_radius">28dp</dimen>
     <dimen name="kutube_rail_radius">24dp</dimen>
     <dimen name="kutube_pill_radius">100dp</dimen>

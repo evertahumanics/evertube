@@ -5,6 +5,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.AttributeSet;
 import android.widget.ImageView.ScaleType;
+import android.view.View;
 import android.widget.TextView;
 import androidx.leanback.widget.ImageCardView;
 
@@ -14,6 +15,9 @@ import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 public class ComplexImageCardView extends ImageCardView {
     private ComplexImageView mComplexImageView;
+    private TextView mCardTitle;
+    private TextView mCardChannel;
+    private TextView mCardMeta;
     private Handler mHandler;
     private boolean mIsCardTextAutoScrollEnabled;
     private boolean mIsBadgeEnabled;
@@ -39,6 +43,74 @@ public class ComplexImageCardView extends ImageCardView {
     private void init() {
         mComplexImageView = findViewById(R.id.main_image_wrapper);
         mHandler = new Handler(Looper.getMainLooper());
+
+        // The card draws its own information area (title, channel, views/time),
+        // so leanback's built-in title/content views are parked out of the way.
+        setGone(R.id.title_text);
+        setGone(R.id.content_text);
+
+        mCardTitle = findViewById(R.id.card_title);
+        mCardChannel = findViewById(R.id.card_channel);
+        mCardMeta = findViewById(R.id.card_meta);
+
+        View menu = findViewById(R.id.card_menu);
+        if (menu != null) {
+            // Keep the existing long-press context menu as the menu's action.
+            menu.setOnClickListener(v -> performLongClick());
+        }
+    }
+
+    private void setGone(int id) {
+        View view = findViewById(id);
+        if (view != null) {
+            view.setVisibility(View.GONE);
+        }
+    }
+
+    /** Binds the text-only information area (no avatars, per the card spec). */
+    public void bindCardText(CharSequence title, CharSequence channel, CharSequence meta) {
+        if (mCardTitle != null) {
+            mCardTitle.setText(title);
+        }
+        if (mCardChannel != null) {
+            mCardChannel.setText(channel);
+            mCardChannel.setVisibility(channel == null || channel.length() == 0 ? View.GONE : View.VISIBLE);
+        }
+        if (mCardMeta != null) {
+            mCardMeta.setText(meta);
+            mCardMeta.setVisibility(meta == null || meta.length() == 0 ? View.GONE : View.VISIBLE);
+        }
+    }
+
+    public void setCardTextColors(int titleColor, int channelColor, int metaColor) {
+        if (mCardTitle != null) {
+            mCardTitle.setTextColor(titleColor);
+        }
+        if (mCardChannel != null) {
+            mCardChannel.setTextColor(channelColor);
+        }
+        if (mCardMeta != null) {
+            mCardMeta.setTextColor(metaColor);
+        }
+    }
+
+    @Override
+    public void setTitleText(CharSequence text) {
+        // Route to the card's own title view; fall back while still constructing.
+        if (mCardTitle != null) {
+            mCardTitle.setText(text);
+        } else {
+            super.setTitleText(text);
+        }
+    }
+
+    @Override
+    public void setContentText(CharSequence text) {
+        if (mCardChannel != null) {
+            mCardChannel.setText(text);
+        } else {
+            super.setContentText(text);
+        }
     }
 
     private void enableTitleAnimation(boolean enable) {
