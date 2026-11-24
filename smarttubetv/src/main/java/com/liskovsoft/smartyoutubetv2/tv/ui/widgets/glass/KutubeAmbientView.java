@@ -13,66 +13,96 @@ import android.view.animation.AnimationUtils;
 import android.view.animation.LinearInterpolator;
 
 /**
- * kuTube animated ambient backdrop.
+ * kuTube animated mesh gradient backdrop.
  *
- * Native port of the Compose reference: navy base plus a blue and a purple
- * radial bloom whose centres drift back and forth (14s, linear, reverse).
+ * A navy base with five tinted blobs that orbit on their own elliptical paths at
+ * different (integer) speeds, so the field keeps reshuffling instead of
+ * ping-ponging between two positions.
  *
- * Must be attached to the window's decor view, not inside the content: the
- * browse fragment paints over the content area, which is why this was invisible
- * when it lived in fragment_main. As a decor child it sits above the window
- * background and below the fragment, exactly where the backdrop belongs.
+ * Every angular term is sin/cos of 2*pi*speed*t with integer speeds, so the
+ * motion loops seamlessly when the animator restarts.
  *
- * Gradients are built once and moved with a matrix; redraws are throttled by
- * time (~25fps) because 60fps full-screen fills are wasteful on this SoC.
+ * Must be attached to the window decor: inside the content it is painted over by
+ * the browse fragment, and as a window-background drawable its invalidations
+ * never reached the screen.
  */
 public class KutubeAmbientView extends View {
     public static final String TAG = "kutube_ambient";
 
     private static final int BASE_COLOR = Color.parseColor("#060A16");
-    private static final int BLUE_BLOOM = Color.parseColor("#803B82F6");
-    private static final int PURPLE_BLOOM = Color.parseColor("#804B2D83");
-    private static final long DURATION_MS = 14_000L;
+    private static final long DURATION_MS = 28_000L;
     private static final long FRAME_INTERVAL_MS = 40L;
 
+    /** One drifting colour blob. All geometry is expressed in view fractions. */
+    private static final class Blob {
+        final int color;
+        final float baseX, baseY;
+        final float ampX, ampY;
+        final int speedX, speedY;
+        final float phaseX, phaseY;
+        final float radius;
+
+        Blob(int color, float baseX, float baseY, float ampX, float ampY,
+             int speedX, int speedY, float phaseX, float phaseY, float radius) {
+            this.color = color;
+            this.baseX = baseX;
+            this.baseY = baseY;
+            this.ampX = ampX;
+            this.ampY = ampY;
+            this.speedX = speedX;
+            this.speedY = speedY;
+            this.phaseX = phaseX;
+            this.phaseY = phaseY;
+            this.radius = radius;
+        }
+    }
+
+    // Blue / violet / indigo family only: the brief asks for blue-purple ambient
+    // light, not a rainbow.
+    private static final Blob[] BLOBS = new Blob[]{
+            new Blob(0x404B8DF7, 0.22f, 0.26f, 0.20f, 0.13f, 1, 1, 0.00f, 0.30f, 0.46f),
+            new Blob(0x388B5CF6, 0.78f, 0.20f, 0.17f, 0.11f, 1, 2, 0.35f, 0.10f, 0.40f),
+            new Blob(0x384F46E5, 0.62f, 0.74f, 0.22f, 0.12f, 2, 1, 0.60f, 0.75f, 0.44f),
+            new Blob(0x2EA78BFA, 0.16f, 0.80f, 0.16f, 0.12f, 1, 2, 0.85f, 0.45f, 0.36f),
+            new Blob(0x332563EB, 0.50f, 0.50f, 0.28f, 0.18f, 1, 1, 0.45f, 0.20f, 0.52f),
+    };
+
     private final Paint mBasePaint = new Paint();
-    private final Paint mBloomPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mBlobPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Matrix mShaderMatrix = new Matrix();
-    private final Paint mMarkerPaint = new Paint();
+    private final float[] mRadiusPx = new float[BLOBS.length];
+    private final RadialGradient[] mGradients = new RadialGradient[BLOBS.length];
 
-    private RadialGradient mBlueGradient;
-    private RadialGradient mPurpleGradient;
-    private float mBlueRadius;
-    private float mPurpleRadius;
-
+    private int mGradientWidth;
     private float mProgress;
     private long mLastFrameMs;
     private ValueAnimator mAnimator;
 
     public KutubeAmbientView(Context context) {
         super(context);
-        init();
-    }
-
-    private void init() {
         mBasePaint.setColor(BASE_COLOR);
         mBasePaint.setStyle(Paint.Style.FILL);
-        mMarkerPaint.setColor(Color.MAGENTA);
         setWillNotDraw(false);
     }
 
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        if (w <= 0 || h <= 0) {
+        buildGradients(w);
+    }
+
+    private void buildGradients(int width) {
+        if (width <= 0 || mGradientWidth == width) {
             return;
         }
-        mBlueRadius = w * 0.42f;
-        mPurpleRadius = w * 0.38f;
-        mBlueGradient = new RadialGradient(0, 0, mBlueRadius,
-                new int[]{BLUE_BLOOM, Color.TRANSPARENT}, null, Shader.TileMode.CLAMP);
-        mPurpleGradient = new RadialGradient(0, 0, mPurpleRadius,
-                new int[]{PURPLE_BLOOM, Color.TRANSPARENT}, null, Shader.TileMode.CLAMP);
+        mGradientWidth = width;
+
+        for (int i = 0; i < BLOBS.length; i++) {
+            Blob blob = BLOBS[i];
+            mRadiusPx[i] = width * blob.radius;
+            mGradients[i] = new RadialGradient(0, 0, mRadiusPx[i],
+                    new int[]{blob.color, Color.TRANSPARENT}, null, Shader.TileMode.CLAMP);
+        }
     }
 
     @Override
@@ -86,28 +116,28 @@ public class KutubeAmbientView extends View {
         }
 
         canvas.drawRect(0, 0, w, h, mBasePaint);
+        buildGradients(w);
 
-        if (mBlueGradient == null || mPurpleGradient == null) {
-            return;
+        double tau = Math.PI * 2;
+        double t = mProgress;
+
+        for (int i = 0; i < BLOBS.length; i++) {
+            Blob blob = BLOBS[i];
+            RadialGradient gradient = mGradients[i];
+            if (gradient == null) {
+                continue;
+            }
+
+            float cx = w * (blob.baseX + blob.ampX * (float) Math.sin(tau * blob.speedX * t + blob.phaseX * tau));
+            float cy = h * (blob.baseY + blob.ampY * (float) Math.cos(tau * blob.speedY * t + blob.phaseY * tau));
+
+            mBlobPaint.setShader(gradient);
+            mShaderMatrix.setTranslate(cx, cy);
+            gradient.setLocalMatrix(mShaderMatrix);
+            canvas.drawCircle(cx, cy, mRadiusPx[i], mBlobPaint);
         }
 
-        float p = mProgress;
-
-        float blueX = w * (0.12f + 0.46f * p);
-        float blueY = h * (0.16f + 0.14f * p);
-        mBloomPaint.setShader(mBlueGradient);
-        mShaderMatrix.setTranslate(blueX, blueY);
-        mBlueGradient.setLocalMatrix(mShaderMatrix);
-        canvas.drawCircle(blueX, blueY, mBlueRadius, mBloomPaint);
-
-        float purpleX = w * (0.88f - 0.44f * p);
-        float purpleY = h * (0.78f - 0.16f * p);
-        mBloomPaint.setShader(mPurpleGradient);
-        mShaderMatrix.setTranslate(purpleX, purpleY);
-        mPurpleGradient.setLocalMatrix(mShaderMatrix);
-        canvas.drawCircle(purpleX, purpleY, mPurpleRadius, mBloomPaint);
-
-        mBloomPaint.setShader(null);
+        mBlobPaint.setShader(null);
     }
 
     @Override
@@ -137,10 +167,11 @@ public class KutubeAmbientView extends View {
             return;
         }
 
+        // RESTART, not REVERSE: mesh motion is a continuous loop, not a ping-pong.
         mAnimator = ValueAnimator.ofFloat(0f, 1f);
         mAnimator.setDuration(DURATION_MS);
         mAnimator.setRepeatCount(ValueAnimator.INFINITE);
-        mAnimator.setRepeatMode(ValueAnimator.REVERSE);
+        mAnimator.setRepeatMode(ValueAnimator.RESTART);
         mAnimator.setInterpolator(new LinearInterpolator());
         mAnimator.addUpdateListener(animation -> {
             long now = AnimationUtils.currentAnimationTimeMillis();
