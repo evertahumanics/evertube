@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- kuTube rail entry.
+     Sized so the glass background always contains its own label:
+     rail 270dp - 24dp padding - 32dp icon - 10dp gap = 204dp for the label. -->
 <androidx.leanback.widget.NonOverlappingLinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="horizontal">
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:minHeight="72dp"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
 
     <ImageView
         android:id="@+id/header_icon"
@@ -15,14 +24,13 @@
         android:id="@+id/header_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
+        android:layout_marginTop="0dp"
         android:layout_marginStart="10dp"
-
         android:singleLine="true"
-        android:maxWidth="150sp"
+        android:maxWidth="200dp"
         android:marqueeRepeatLimit="marquee_forever"
         android:ellipsize="marquee"
         android:scrollHorizontally="true"
+        style="@style/TextAppearance.Leanback.Header" />
 
-        style="@style/TextAppearance.Leanback.Header"/>
 </androidx.leanback.widget.NonOverlappingLinearLayout>

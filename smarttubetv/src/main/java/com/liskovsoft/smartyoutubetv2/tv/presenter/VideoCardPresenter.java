@@ -45,6 +45,7 @@ public class VideoCardPresenter extends LongClickPresenter {
     private int mThumbQuality;
     private int mWidth;
     private int mHeight;
+    private MainUIData.ColorScheme mColorScheme;
 
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
@@ -90,11 +91,13 @@ public class VideoCardPresenter extends LongClickPresenter {
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
+        mColorScheme = MainUIData.instance(context).getColorScheme();
         updateCardBackgroundColor(cardView, false);
         return new ViewHolder(cardView);
     }
 
     private void updateCardBackgroundColor(ComplexImageCardView view, boolean selected) {
+        boolean glass = mColorScheme != null && mColorScheme.isGlass;
         int backgroundColor = selected ? mSelectedBackgroundColor : mDefaultBackgroundColor;
         int textColor = selected ? mSelectedTextColor : mDefaultTextColor;
 
@@ -105,7 +108,30 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         View infoField = view.findViewById(R.id.info_field);
         if (infoField != null) {
-            infoField.setBackgroundColor(backgroundColor);
+            if (glass) {
+                // Rounded glass shelf: a flat colour here draws a hard-edged
+                // rectangle inside the rounded card.
+                infoField.setBackground(ContextCompat.getDrawable(infoField.getContext(),
+                        selected ? R.drawable.card_caption_bg_focused : R.drawable.card_caption_bg));
+            } else {
+                infoField.setBackgroundColor(backgroundColor);
+            }
+        }
+
+        // The focused shelf is light glass, so its text must be dark. Using the
+        // stock grey here put dark text on a translucent dark caption (invisible).
+        if (glass) {
+            int glassTextColor = ContextCompat.getColor(view.getContext(),
+                    selected ? R.color.kutube_bg : R.color.kutube_text_primary);
+            TextView titleText = view.findViewById(R.id.title_text);
+            if (titleText != null) {
+                titleText.setTextColor(glassTextColor);
+            }
+            TextView contentText = view.findViewById(R.id.content_text);
+            if (contentText != null) {
+                contentText.setTextColor(glassTextColor);
+            }
+            return;
         }
 
         TextView titleText = view.findViewById(R.id.title_text);

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Card caption (unfocused): translucent navy shelf with rounded corners so it
+     follows the thumbnail instead of drawing a hard rectangle inside the card. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="@dimen/kutube_card_corner_radius" />
+    <solid android:color="#D90B1220" />
+    <stroke
+        android:width="1dp"
+        android:color="#1FFFFFFF" />
+</shape>
