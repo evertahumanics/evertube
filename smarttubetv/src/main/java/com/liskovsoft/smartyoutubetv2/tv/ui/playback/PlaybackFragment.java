@@ -712,7 +712,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     private void initPresenters() {
-        mRowPresenter = new CustomListRowPresenter() {
+        mRowPresenter = new CustomListRowPresenter(getContext()) {
             @Override
             protected void onBindRowViewHolder(RowPresenter.ViewHolder holder, Object item) {
                 super.onBindRowViewHolder(holder, item);
