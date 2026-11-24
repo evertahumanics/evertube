@@ -264,8 +264,6 @@
         <item name="cardProgressStyle">@style/ProgressBarHorizontal.Glass</item>
         <item name="appLogo">@mipmap/app_logo_kutube</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/kutube_accent</item>
-        <!-- Floating glass navigation panel -->
-        <item name="headersVerticalGridStyle">@style/GlassHeaderStyle</item>
     </style>
     <style name="GlassHeaderStyle" parent="BrowseHeaderStyle">
         <item name="android:background">@drawable/glass_rail</item>
