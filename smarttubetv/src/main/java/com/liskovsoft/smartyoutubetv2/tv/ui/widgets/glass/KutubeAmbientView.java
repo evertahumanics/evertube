@@ -38,6 +38,7 @@ public class KutubeAmbientView extends View {
     private final Paint mBasePaint = new Paint();
     private final Paint mBloomPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Matrix mShaderMatrix = new Matrix();
+    private final Paint mMarkerPaint = new Paint();
 
     private RadialGradient mBlueGradient;
     private RadialGradient mPurpleGradient;
@@ -56,6 +57,7 @@ public class KutubeAmbientView extends View {
     private void init() {
         mBasePaint.setColor(BASE_COLOR);
         mBasePaint.setStyle(Paint.Style.FILL);
+        mMarkerPaint.setColor(Color.MAGENTA);
         setWillNotDraw(false);
     }
 
@@ -65,8 +67,8 @@ public class KutubeAmbientView extends View {
         if (w <= 0 || h <= 0) {
             return;
         }
-        mBlueRadius = w * 0.70f;
-        mPurpleRadius = w * 0.65f;
+        mBlueRadius = w * 0.42f;
+        mPurpleRadius = w * 0.38f;
         mBlueGradient = new RadialGradient(0, 0, mBlueRadius,
                 new int[]{BLUE_BLOOM, Color.TRANSPARENT}, null, Shader.TileMode.CLAMP);
         mPurpleGradient = new RadialGradient(0, 0, mPurpleRadius,
@@ -91,15 +93,15 @@ public class KutubeAmbientView extends View {
 
         float p = mProgress;
 
-        float blueX = w * (0.20f + 0.25f * p);
-        float blueY = h * 0.25f;
+        float blueX = w * (0.12f + 0.46f * p);
+        float blueY = h * (0.16f + 0.14f * p);
         mBloomPaint.setShader(mBlueGradient);
         mShaderMatrix.setTranslate(blueX, blueY);
         mBlueGradient.setLocalMatrix(mShaderMatrix);
         canvas.drawCircle(blueX, blueY, mBlueRadius, mBloomPaint);
 
-        float purpleX = w * (0.80f - 0.20f * p);
-        float purpleY = h * 0.70f;
+        float purpleX = w * (0.88f - 0.44f * p);
+        float purpleY = h * (0.78f - 0.16f * p);
         mBloomPaint.setShader(mPurpleGradient);
         mShaderMatrix.setTranslate(purpleX, purpleY);
         mPurpleGradient.setLocalMatrix(mShaderMatrix);
