@@ -61,6 +61,11 @@ public class VideoCardPresenter extends LongClickPresenter {
         mSelectedTextColor =
                 ContextCompat.getColor(context, R.color.card_selected_text_grey);
 
+        // Must be resolved before any view is configured: the background decision
+        // below depends on it, and leaving it null made the first card created by
+        // each presenter instance fall back to an opaque panel.
+        mColorScheme = MainUIData.instance(context).getColorScheme();
+
         mCardPreviewType = getCardPreviewType(context);
         mThumbQuality = getThumbQuality(context);
 
@@ -98,8 +103,6 @@ public class VideoCardPresenter extends LongClickPresenter {
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
-        mColorScheme = MainUIData.instance(context).getColorScheme();
-
         updateCardBackgroundColor(cardView, false);
         return new ViewHolder(cardView);
     }
@@ -159,9 +162,9 @@ public class VideoCardPresenter extends LongClickPresenter {
         if (glass) {
             // Both caption states are dark glass, so the whole text block stays light.
             view.setCardTextColors(
-                    ContextCompat.getColor(context, R.color.kutube_text_primary),
-                    ContextCompat.getColor(context, R.color.kutube_text_secondary),
-                    ContextCompat.getColor(context, R.color.kutube_text_muted));
+                    ContextCompat.getColor(context, R.color.evertube_text_primary),
+                    ContextCompat.getColor(context, R.color.evertube_text_secondary),
+                    ContextCompat.getColor(context, R.color.evertube_text_muted));
             return;
         }
 

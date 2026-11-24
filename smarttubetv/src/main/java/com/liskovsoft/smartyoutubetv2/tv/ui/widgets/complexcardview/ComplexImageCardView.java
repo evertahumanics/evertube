@@ -1,7 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.graphics.Outline;
+import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -190,8 +192,9 @@ public class ComplexImageCardView extends ImageCardView {
             return;
         }
 
-        mComplexImageView.setForeground(ContextCompat.getDrawable(getContext(),
-                focused ? R.drawable.card_focus_ring : R.drawable.card_glass_edge));
+        // Hovered card drops its rim so the enlarged thumbnail stands on its own.
+        mComplexImageView.setForeground(focused ? null
+                : ContextCompat.getDrawable(getContext(), R.drawable.card_glass_edge));
     }
 
 
@@ -201,7 +204,7 @@ public class ComplexImageCardView extends ImageCardView {
             return;
         }
 
-        final float radius = getResources().getDimension(R.dimen.kutube_card_corner_radius);
+        final float radius = getResources().getDimension(R.dimen.evertube_card_corner_radius);
 
         mComplexImageView.setOutlineProvider(new ViewOutlineProvider() {
             @Override
@@ -219,6 +222,41 @@ public class ComplexImageCardView extends ImageCardView {
         } else {
             mComplexImageView.setElevation(0f);
         }
+    }
+
+
+    private boolean isGlassScheme() {
+        try {
+            Context context = getContext();
+            return context != null && MainUIData.instance(context).getColorScheme().isGlass;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * Guarantee that nothing paints a surface under the glass cards: presenters,
+     * styles and leanback itself may all try to set a background, and any one of
+     * them produces a panel behind the title block.
+     */
+    @Override
+    public void setBackground(Drawable background) {
+        super.setBackground(isGlassScheme() ? null : background);
+    }
+
+    @Override
+    public void setBackgroundColor(int color) {
+        super.setBackgroundColor(isGlassScheme() ? Color.TRANSPARENT : color);
+    }
+
+    @Override
+    public void setInfoAreaBackground(Drawable drawable) {
+        super.setInfoAreaBackground(isGlassScheme() ? null : drawable);
+    }
+
+    @Override
+    public void setInfoAreaBackgroundColor(int color) {
+        super.setInfoAreaBackgroundColor(isGlassScheme() ? Color.TRANSPARENT : color);
     }
 
     @Override

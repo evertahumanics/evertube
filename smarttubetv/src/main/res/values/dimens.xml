@@ -83,20 +83,20 @@
     -->
     <dimen name="lb_rounded_rect_corner_radius">22dp</dimen>
 
-    <!-- kuTube: compact vertical navigation rail -->
-    <!-- kuTube video card: text-only info area, no avatars -->
-    <dimen name="kutube_card_info_height">104dp</dimen>
-    <dimen name="kutube_card_title_text_size">19sp</dimen>
-    <dimen name="kutube_card_channel_text_size">13sp</dimen>
-    <dimen name="kutube_card_meta_text_size">12sp</dimen>
-    <dimen name="kutube_card_line_gap">6dp</dimen>
+    <!-- evertube: compact vertical navigation rail -->
+    <!-- evertube video card: text-only info area, no avatars -->
+    <dimen name="evertube_card_info_height">104dp</dimen>
+    <dimen name="evertube_card_title_text_size">19sp</dimen>
+    <dimen name="evertube_card_channel_text_size">13sp</dimen>
+    <dimen name="evertube_card_meta_text_size">12sp</dimen>
+    <dimen name="evertube_card_line_gap">6dp</dimen>
 
-    <!-- kuTube: Liquid Glass geometry (14-22dp cards, softer panels) -->
-    <dimen name="kutube_card_corner_radius">22dp</dimen>
-    <dimen name="kutube_panel_radius">28dp</dimen>
-    <dimen name="kutube_rail_radius">24dp</dimen>
-    <dimen name="kutube_pill_radius">100dp</dimen>
-    <dimen name="kutube_card_gap">12dp</dimen>
+    <!-- evertube: Liquid Glass geometry (14-22dp cards, softer panels) -->
+    <dimen name="evertube_card_corner_radius">22dp</dimen>
+    <dimen name="evertube_panel_radius">28dp</dimen>
+    <dimen name="evertube_rail_radius">24dp</dimen>
+    <dimen name="evertube_pill_radius">100dp</dimen>
+    <dimen name="evertube_card_gap">12dp</dimen>
 
     <!-- MOD: Zoom factor of focused button (SearchOrbView, default: 120%) -->
     <!--<item name="lb_search_orb_focused_zoom" type="fraction">120%</item>-->
@@ -110,7 +110,7 @@
     -->
     <!--<dimen name="lb_browse_item_horizontal_spacing">15dp</dimen>-->
     <!--<dimen name="lb_browse_item_vertical_spacing">15dp</dimen>-->
-    <dimen name="grid_item_horizontal_spacing">15dp</dimen>
+    <dimen name="grid_item_horizontal_spacing">28dp</dimen>
     <dimen name="grid_item_vertical_spacing">15dp</dimen>
     <dimen name="grid_horizontal_margin">25dp</dimen>
 
