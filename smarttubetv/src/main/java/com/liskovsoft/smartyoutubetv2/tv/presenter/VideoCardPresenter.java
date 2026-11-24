@@ -99,7 +99,9 @@ public class VideoCardPresenter extends LongClickPresenter {
             StateListDrawable glassRing = new StateListDrawable();
             glassRing.addState(new int[]{android.R.attr.state_focused},
                     ContextCompat.getDrawable(context, R.drawable.card_focus_ring));
-            glassRing.addState(new int[]{}, null);
+            // Unfocused: a fine glass edge so the card reads as a bubble.
+            glassRing.addState(new int[]{},
+                    ContextCompat.getDrawable(context, R.drawable.card_glass_edge));
             cardView.setForeground(glassRing);
         }
 
