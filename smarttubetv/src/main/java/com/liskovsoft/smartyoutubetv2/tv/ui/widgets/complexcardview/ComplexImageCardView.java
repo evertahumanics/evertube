@@ -1,12 +1,14 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview;
 
 import android.content.Context;
+import android.graphics.Outline;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.AttributeSet;
 import android.widget.ImageView.ScaleType;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 import android.widget.TextView;
 import androidx.core.content.ContextCompat;
 import androidx.leanback.widget.ImageCardView;
@@ -63,6 +65,11 @@ public class ComplexImageCardView extends ImageCardView {
             // Keep the existing long-press context menu as the menu's action.
             menu.setOnClickListener(v -> performLongClick());
         }
+
+        // Rounded thumbnail + soft depth. Leanback's shadow overlay used to round
+        // card corners; with shadows disabled we clip the thumbnail ourselves so
+        // the image never spills past its border.
+        applyRoundedThumbnail(true);
 
         // Cards show the glass edge from the start, not only once focused.
         updateThumbnailDecor(false);
@@ -185,6 +192,33 @@ public class ComplexImageCardView extends ImageCardView {
 
         mComplexImageView.setForeground(ContextCompat.getDrawable(getContext(),
                 focused ? R.drawable.card_focus_ring : R.drawable.card_glass_edge));
+    }
+
+
+    /** Rounds and lifts the thumbnail so it reads as a floating glass surface. */
+    private void applyRoundedThumbnail(boolean enabled) {
+        if (mComplexImageView == null) {
+            return;
+        }
+
+        final float radius = getResources().getDimension(R.dimen.kutube_card_corner_radius);
+
+        mComplexImageView.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);
+            }
+        });
+        mComplexImageView.setClipToOutline(enabled);
+
+        if (enabled) {
+            // Elevation needs a clipped, non-translucent parent chain to render.
+            setClipChildren(false);
+            setClipToPadding(false);
+            mComplexImageView.setElevation(getResources().getDisplayMetrics().density * 10f);
+        } else {
+            mComplexImageView.setElevation(0f);
+        }
     }
 
     @Override

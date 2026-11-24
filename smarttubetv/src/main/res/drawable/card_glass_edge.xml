@@ -1,11 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Card glass shell (unfocused): a single hairline that hugs the rounded card,
-     so the card reads as a floating bubble instead of a bare thumbnail. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <corners android:radius="@dimen/kutube_card_corner_radius" />
-    <solid android:color="@android:color/transparent" />
-    <stroke
-        android:width="1dp"
-        android:color="#3DFFFFFF" />
-</shape>
+<!-- Card glass edge, drawn inside the rounded thumbnail so the stroke is not
+     clipped by the thumbnail's own outline (1dp inset keeps it fully visible). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:left="1dp"
+        android:top="1dp"
+        android:right="1dp"
+        android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/kutube_card_corner_radius" />
+            <solid android:color="@android:color/transparent" />
+            <stroke
+                android:width="1dp"
+                android:color="#4DFFFFFF" />
+        </shape>
+    </item>
+</layer-list>
