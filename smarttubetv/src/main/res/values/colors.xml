@@ -81,9 +81,9 @@
     <color name="kutube_bg_elevated">#0B1220</color>
 
     <!-- Ambient light sources: soft blue, violet and indigo blooms -->
-    <color name="kutube_glow_blue">#33294C94</color>
-    <color name="kutube_glow_violet">#2E493477</color>
-    <color name="kutube_glow_indigo">#1F2B3F7A</color>
+    <color name="kutube_glow_blue">#40294C94</color>
+    <color name="kutube_glow_violet">#38493477</color>
+    <color name="kutube_glow_indigo">#262B3F7A</color>
 
     <!-- Glass hierarchy -->
     <color name="kutube_surface">#0DFFFFFF</color>

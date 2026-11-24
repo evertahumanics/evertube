@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.StateListDrawable;
 import android.os.Build.VERSION;
 import android.util.Pair;
 import android.view.View;
@@ -92,6 +93,16 @@ public class VideoCardPresenter extends LongClickPresenter {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
         mColorScheme = MainUIData.instance(context).getColorScheme();
+
+        if (mColorScheme != null && mColorScheme.isGlass) {
+            // Accent ring that follows the rounded card edge when focused.
+            StateListDrawable glassRing = new StateListDrawable();
+            glassRing.addState(new int[]{android.R.attr.state_focused},
+                    ContextCompat.getDrawable(context, R.drawable.card_focus_ring));
+            glassRing.addState(new int[]{}, null);
+            cardView.setForeground(glassRing);
+        }
+
         updateCardBackgroundColor(cardView, false);
         return new ViewHolder(cardView);
     }
@@ -121,8 +132,8 @@ public class VideoCardPresenter extends LongClickPresenter {
         // The focused shelf is light glass, so its text must be dark. Using the
         // stock grey here put dark text on a translucent dark caption (invisible).
         if (glass) {
-            int glassTextColor = ContextCompat.getColor(view.getContext(),
-                    selected ? R.color.kutube_bg : R.color.kutube_text_primary);
+            // Both caption states are dark translucent glass, so the text stays white.
+            int glassTextColor = ContextCompat.getColor(view.getContext(), R.color.kutube_text_primary);
             TextView titleText = view.findViewById(R.id.title_text);
             if (titleText != null) {
                 titleText.setTextColor(glassTextColor);

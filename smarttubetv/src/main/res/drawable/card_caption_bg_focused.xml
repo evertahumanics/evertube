@@ -1,12 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Card caption (focused): light glass shelf.
-     Must stay near-opaque: the focused title colour is dark (#343434), so a
-     translucent caption would put dark text on a dark backdrop and vanish. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <corners android:radius="@dimen/kutube_card_corner_radius" />
-    <solid android:color="#F2F5F7FF" />
-    <stroke
-        android:width="1dp"
-        android:color="#4DFFFFFF" />
-</shape>
+<!-- Card caption, focused: brighter frosted shelf with an accent edge.
+     Still translucent, but lifted enough to be clearly "the lit piece of glass".
+     Text remains white, so it stays readable over this depth. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/kutube_card_corner_radius" />
+            <gradient
+                android:angle="270"
+                android:startColor="#CC3A5482"
+                android:endColor="#CC203154" />
+            <stroke
+                android:width="2dp"
+                android:color="#B375A9FF" />
+        </shape>
+    </item>
+
+    <!-- Specular sheen across the top edge of the lit shelf -->
+    <item android:gravity="top" android:left="2dp" android:right="2dp" android:top="2dp" android:height="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/kutube_card_corner_radius" />
+            <solid android:color="#B3FFFFFF" />
+        </shape>
+    </item>
+
+</layer-list>
