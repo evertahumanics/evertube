@@ -107,6 +107,9 @@
     <color name="kutube_accent_soft">#5975A9FF</color>
     <color name="kutube_accent_glow">#6675A9FF</color>
 
+    <!-- Dialogs / preference overlays: translucent navy panel body -->
+    <color name="lb_preference_decor_list_background">#E60B1220</color>
+
     <!-- Search field (overrides the leanback defaults) -->
     <color name="lb_search_bar_text">@color/kutube_text_primary</color>
     <color name="lb_search_bar_hint">@color/kutube_text_muted</color>

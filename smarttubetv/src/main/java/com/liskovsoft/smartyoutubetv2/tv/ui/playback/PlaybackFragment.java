@@ -188,7 +188,14 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
      */
     private void updatePlayerBackground() {
         if (isOverlayShown()) {
-            setBackgroundResource(isSuggestionsShown() ? R.drawable.player_background_suggestions : R.drawable.player_background_controls);
+            if (isSuggestionsShown()) {
+                setBackgroundResource(R.drawable.player_background_suggestions);
+            } else if (MainUIData.instance(getContext()).getColorScheme().isGlass) {
+                // Liquid Glass shelf: dark enough for legible controls, but reads as glass.
+                setBackgroundResource(R.drawable.player_background_glass);
+            } else {
+                setBackgroundResource(R.drawable.player_background_controls);
+            }
         }
     }
 

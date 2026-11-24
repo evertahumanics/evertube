@@ -291,6 +291,8 @@
     <style name="App.Theme.Glass.Preferences" parent="App.Theme.Leanback.Preferences">
         <item name="android:colorPrimary" tools:targetApi="21">@color/kutube_bg</item>
         <item name="android:colorAccent" tools:targetApi="21">@color/kutube_accent</item>
+        <!-- Dialog header uses the same glass as the panel body -->
+        <item name="defaultBrandColor">@color/kutube_glass</item>
     </style>
     <style name="App.Theme.Glass.GuidedStep" parent="App.Theme.Leanback.GuidedStep">
         <item name="android:windowBackground">@drawable/kutube_window_bg</item>

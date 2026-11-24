@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- kuTube player OSD shelf: keeps the dark scrim that makes controls legible
+     over video, then adds a faint glass tint and a top hairline so the bar reads
+     as a translucent surface rather than a plain gradient. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="90"
+                android:startColor="#E60A0F1A"
+                android:centerColor="#8C0A0F1A"
+                android:endColor="#000A0F1A"
+                android:type="linear" />
+        </shape>
+    </item>
+
+    <!-- Glass tint: faint frosted lift, stronger towards the controls -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="90"
+                android:startColor="#14FFFFFF"
+                android:centerColor="#0AFFFFFF"
+                android:endColor="#00FFFFFF"
+                android:type="linear" />
+        </shape>
+    </item>
+
+    <!-- Specular line where the glass shelf starts -->
+    <item android:gravity="top" android:height="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#1FFFFFFF" />
+        </shape>
+    </item>
+
+</layer-list>
