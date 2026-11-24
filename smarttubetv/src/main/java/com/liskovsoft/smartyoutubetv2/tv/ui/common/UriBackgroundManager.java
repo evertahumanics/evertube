@@ -47,7 +47,10 @@ public class UriBackgroundManager {
         // manager paints the ambient gradient instead of a flat shelf colour. Without
         // this the transparent shelf colour dims everything back to neutral grey.
         if (MainUIData.instance(mActivity).getColorScheme().isGlass) {
-            mDefaultBackground = ContextCompat.getDrawable(mActivity, R.drawable.kutube_window_bg);
+            // Leanback's own background view draws a full-screen drawable and
+            // would cover the animated backdrop, so leave it empty; the ambient
+            // view attached to the decor supplies the background instead.
+            mDefaultBackground = null;
         } else {
             mDefaultBackground = ContextCompat.getDrawable(mActivity, Helpers.getThemeAttr(mActivity, R.attr.shelfBackground));
         }

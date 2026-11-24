@@ -3,6 +3,9 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.common;
 import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
@@ -11,10 +14,12 @@ import com.liskovsoft.smartyoutubetv2.common.misc.GlobalKeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlayerKeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.keyhandler.DoubleBackManager2;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.glass.KutubeAmbientView;
 
 /**
  * This parent class contains common methods that run in every activity such as search.
@@ -58,10 +63,39 @@ public abstract class LeanbackActivity extends MotherActivity {
         return mBackgroundManager;
     }
 
+    /**
+     * The ambient backdrop must live on the decor view: inside the content it is
+     * painted over by the browse fragment, and as a window background drawable
+     * its invalidations were not reaching the screen.
+     */
+    private void attachAmbientBackground() {
+        if (!MainUIData.instance(this).getColorScheme().isGlass) {
+            return;
+        }
+
+        View decor = getWindow().getDecorView();
+        if (!(decor instanceof ViewGroup)) {
+            return;
+        }
+
+        ViewGroup root = (ViewGroup) decor;
+        if (root.findViewWithTag(KutubeAmbientView.TAG) != null) {
+            return;
+        }
+
+        KutubeAmbientView ambient = new KutubeAmbientView(this);
+        ambient.setTag(KutubeAmbientView.TAG);
+        root.addView(ambient, 0,
+                new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.MATCH_PARENT));
+    }
+
     @Override
     protected void onStart() {
         super.onStart();
 
+        attachAmbientBackground();
         mBackgroundManager.onStart();
     }
 

@@ -1,19 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Animated ambient backdrop sits behind the browse fragment; the fragment
-     itself draws transparent shelf backgrounds so the motion shows through. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<fragment
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main_frame"
+    android:name="com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseFragment"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
-    <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.glass.KutubeAmbientView
-        android:id="@+id/ambient_background"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-
-    <fragment
-        android:id="@+id/main_frame"
-        android:name="com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseFragment"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-
-</FrameLayout>
+    android:layout_height="match_parent" />
