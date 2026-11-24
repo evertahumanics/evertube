@@ -94,17 +94,6 @@ public class VideoCardPresenter extends LongClickPresenter {
         //}
         mColorScheme = MainUIData.instance(context).getColorScheme();
 
-        if (mColorScheme != null && mColorScheme.isGlass) {
-            // Accent ring that follows the rounded card edge when focused.
-            StateListDrawable glassRing = new StateListDrawable();
-            glassRing.addState(new int[]{android.R.attr.state_focused},
-                    ContextCompat.getDrawable(context, R.drawable.card_focus_ring));
-            // Unfocused: a fine glass edge so the card reads as a bubble.
-            glassRing.addState(new int[]{},
-                    ContextCompat.getDrawable(context, R.drawable.card_glass_edge));
-            cardView.setForeground(glassRing);
-        }
-
         updateCardBackgroundColor(cardView, false);
         return new ViewHolder(cardView);
     }
@@ -151,10 +140,9 @@ public class VideoCardPresenter extends LongClickPresenter {
         View infoField = view.findViewById(R.id.info_field);
         if (infoField != null) {
             if (glass) {
-                // Rounded glass shelf: a flat colour here draws a hard-edged
-                // rectangle inside the rounded card.
-                infoField.setBackground(ContextCompat.getDrawable(infoField.getContext(),
-                        selected ? R.drawable.card_caption_bg_focused : R.drawable.card_caption_bg));
+                // Glass is limited to the thumbnail; the text block stays clean
+                // on the app background instead of sitting on a caption shelf.
+                infoField.setBackground(null);
             } else {
                 infoField.setBackgroundColor(backgroundColor);
             }

@@ -1,15 +1,18 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview;
 
 import android.content.Context;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.AttributeSet;
 import android.widget.ImageView.ScaleType;
 import android.view.View;
 import android.widget.TextView;
+import androidx.core.content.ContextCompat;
 import androidx.leanback.widget.ImageCardView;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
@@ -53,11 +56,16 @@ public class ComplexImageCardView extends ImageCardView {
         mCardChannel = findViewById(R.id.card_channel);
         mCardMeta = findViewById(R.id.card_meta);
 
+        setOnFocusChangeListener((v, hasFocus) -> updateThumbnailDecor(hasFocus));
+
         View menu = findViewById(R.id.card_menu);
         if (menu != null) {
             // Keep the existing long-press context menu as the menu's action.
             menu.setOnClickListener(v -> performLongClick());
         }
+
+        // Cards show the glass edge from the start, not only once focused.
+        updateThumbnailDecor(false);
     }
 
     private void setGone(int id) {
@@ -162,9 +170,28 @@ public class ComplexImageCardView extends ImageCardView {
         mComplexImageView.setProgress(percent);
     }
 
+    /**
+     * Liquid glass belongs to the thumbnail only: the information area below it
+     * stays flat on the app background, so nothing is drawn behind the text.
+     */
+    private void updateThumbnailDecor(boolean focused) {
+        if (mComplexImageView == null || Build.VERSION.SDK_INT < 23) {
+            return;
+        }
+
+        if (!MainUIData.instance(getContext()).getColorScheme().isGlass) {
+            return;
+        }
+
+        mComplexImageView.setForeground(ContextCompat.getDrawable(getContext(),
+                focused ? R.drawable.card_focus_ring : R.drawable.card_glass_edge));
+    }
+
     @Override
     public void setSelected(boolean selected) {
         super.setSelected(selected);
+
+        updateThumbnailDecor(selected);
 
         if (mIsCardTextAutoScrollEnabled) {
             enableTitleAnimation(selected);
