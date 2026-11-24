@@ -88,7 +88,13 @@ public class VideoCardPresenter extends LongClickPresenter {
         cardView.enableBadge(isBadgeEnabled());
         cardView.enableTitle(isTitleEnabled());
         cardView.enableContent(isContentEnabled());
-        cardView.setBackgroundColor(mDefaultBackgroundColor); // background is temporarily visible during animations
+        // The card body must stay transparent under the glass scheme: an opaque
+        // card background paints a panel behind the title/metadata block.
+        if (mColorScheme != null && mColorScheme.isGlass) {
+            cardView.setBackground(null);
+        } else {
+            cardView.setBackgroundColor(mDefaultBackgroundColor); // background is temporarily visible during animations
+        }
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
