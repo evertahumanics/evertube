@@ -266,17 +266,9 @@
         <item name="android:colorAccent" tools:targetApi="21">@color/kutube_accent</item>
         <!-- Floating glass navigation panel -->
         <item name="headersVerticalGridStyle">@style/GlassHeaderStyle</item>
-        <item name="browseTitleViewStyle">@style/GlassTitleStyle</item>
     </style>
     <style name="GlassHeaderStyle" parent="BrowseHeaderStyle">
         <item name="android:background">@drawable/glass_rail</item>
-    </style>
-    <style name="GlassTitleStyle" parent="Widget.Leanback.TitleView">
-        <item name="android:background">@drawable/glass_pill</item>
-        <item name="android:paddingStart">14dp</item>
-        <item name="android:paddingEnd">18dp</item>
-        <item name="android:paddingTop">4dp</item>
-        <item name="android:paddingBottom">4dp</item>
     </style>
     <style name="App.Theme.Glass.Player" parent="App.Theme.Leanback.Player">
         <item name="playbackProgressPrimaryColor">@color/kutube_accent</item>

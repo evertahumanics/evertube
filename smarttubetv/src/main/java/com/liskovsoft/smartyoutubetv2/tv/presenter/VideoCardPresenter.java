@@ -32,6 +32,8 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview.ComplexImageCardView;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
+import java.util.Locale;
+
 /*
  * A CardPresenter is used to generate Views and bind Objects to them on demand.
  * It contains an Image CardView
@@ -190,6 +192,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         }
 
         cardView.setMainImageDimensions(mWidth, mHeight);
+        updateDurationBadge(cardView, video);
 
         if (context instanceof Activity && ((Activity) context).isDestroyed()) {
             // Glide.with(context): IllegalArgumentException: You cannot start a load for a destroyed activity
@@ -217,6 +220,35 @@ public class VideoCardPresenter extends LongClickPresenter {
                         .error(R.drawable.card_placeholder) // R.color.lb_grey
                 )
                 .into(cardView.getMainImageView());
+    }
+
+    /** Duration chip in the thumbnail corner. Hidden when the API gives us no duration. */
+    private void updateDurationBadge(ComplexImageCardView cardView, Video video) {
+        TextView durationView = cardView.findViewById(R.id.duration_text);
+        if (durationView == null) {
+            return;
+        }
+
+        long durationMs = video.getDurationMs();
+        if (durationMs > 0) {
+            durationView.setText(formatDuration(durationMs));
+            durationView.setVisibility(View.VISIBLE);
+        } else {
+            durationView.setText(null);
+            durationView.setVisibility(View.GONE);
+        }
+    }
+
+    private String formatDuration(long durationMs) {
+        long totalSeconds = durationMs / 1000;
+        long hours = totalSeconds / 3600;
+        long minutes = (totalSeconds % 3600) / 60;
+        long seconds = totalSeconds % 60;
+
+        if (hours > 0) {
+            return String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds);
+        }
+        return String.format(Locale.US, "%d:%02d", minutes, seconds);
     }
 
     @Override

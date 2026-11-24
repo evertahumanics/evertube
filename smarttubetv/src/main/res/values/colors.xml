@@ -76,25 +76,27 @@
     <!-- ============================================================ -->
 
     <!-- Base environment -->
-    <color name="kutube_bg">#080D19</color>
-    <color name="kutube_bg_secondary">#0C1424</color>
+    <color name="kutube_bg">#080E20</color>
+    <color name="kutube_bg_secondary">#101A30</color>
     <color name="kutube_bg_elevated">#0B1220</color>
 
     <!-- Ambient light sources: soft blue, violet and indigo blooms -->
-    <color name="kutube_glow_blue">#1F2F6BD8</color>
-    <color name="kutube_glow_violet">#1A6D4BD1</color>
-    <color name="kutube_glow_indigo">#142E7BEA</color>
+    <color name="kutube_glow_blue">#33294C94</color>
+    <color name="kutube_glow_violet">#2E493477</color>
+    <color name="kutube_glow_indigo">#1F2B3F7A</color>
 
     <!-- Glass hierarchy -->
-    <color name="kutube_surface">#0FFFFFFF</color>
-    <color name="kutube_glass">#17FFFFFF</color>
-    <color name="kutube_glass_strong">#24FFFFFF</color>
-    <color name="kutube_glass_max">#2EFFFFFF</color>
+    <color name="kutube_surface">#0DFFFFFF</color>
+    <color name="kutube_glass">#12FFFFFF</color>
+    <color name="kutube_glass_strong">#1CFFFFFF</color>
+    <color name="kutube_glass_max">#24FFFFFF</color>
     <color name="kutube_border">#24FFFFFF</color>
     <color name="kutube_border_soft">#14FFFFFF</color>
     <color name="kutube_border_bright">#8CFFFFFF</color>
     <color name="kutube_sheen">#1FFFFFFF</color>
     <color name="kutube_scrim">#66070B14</color>
+
+    <color name="kutube_icon_bg">#0B1022</color>
 
     <!-- Type -->
     <color name="kutube_text_primary">#F5F7FF</color>
