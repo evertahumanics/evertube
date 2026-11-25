@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Parse a uiautomator dump and report layout geometry that matters for kuTube.
+"""Parse a uiautomator dump and report layout geometry that matters for evertube.
 
 Usage: parse_ui.py .preview/lay.xml
 """

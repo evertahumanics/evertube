@@ -373,7 +373,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     private void initColorSchemes() {
-        // kuTube: Liquid Glass is the default look, so it goes first (index 0).
+        // evertube: Liquid Glass is the default look, so it goes first (index 0).
         mColorSchemes.add(new ColorScheme(
                 R.string.color_scheme_glass,
                 "App.Theme.Glass.Player",
@@ -438,7 +438,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         //mIsCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
         mVideoGridScale = Helpers.parseFloat(split, 1, 1.0f); // 4 cards in a row
         mUIScale = Helpers.parseFloat(split, 2, 1.0f);
-        // kuTube: default to the Liquid Glass scheme (index 0) instead of Teal (1).
+        // evertube: default to the Liquid Glass scheme (index 0) instead of Teal (1).
         mColorSchemeIndex = Helpers.parseInt(split, 3, 0);
         mIsCardMultilineTitleEnabled = Helpers.parseBoolean(split, 4, true);
         mChannelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_LAST_VIEWED);

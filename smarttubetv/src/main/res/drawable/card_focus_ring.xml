@@ -8,11 +8,11 @@
         android:right="2dp"
         android:bottom="2dp">
         <shape android:shape="rectangle">
-            <corners android:radius="@dimen/kutube_card_corner_radius" />
+            <corners android:radius="@dimen/evertube_card_corner_radius" />
             <solid android:color="@android:color/transparent" />
             <stroke
                 android:width="2dp"
-                android:color="@color/kutube_accent" />
+                android:color="@color/evertube_accent" />
         </shape>
     </item>
 </layer-list>

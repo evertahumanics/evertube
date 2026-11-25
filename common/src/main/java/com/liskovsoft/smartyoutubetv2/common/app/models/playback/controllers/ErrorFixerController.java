@@ -26,10 +26,16 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     private static final String TAG = ErrorFixerController.class.getSimpleName();
     private static final long STREAM_END_THRESHOLD_MS = 180_000;
     private static final int MAX_SABR_ERROR_FIX_ATTEMPTS = 1;
+    /** Cap on stall recovery per video. Without this the controller switched
+     *  clients forever, which is what made a slow connection look like an
+     *  endless 'Fixing stalled client' loop. */
+    private static final int MAX_STALL_FIX_ATTEMPTS = 2;
     private final BufferingDetector mBufferingDetector = new BufferingDetector(this);
     private VideoLoaderController mVideoLoaderController;
     private String mSabrErrorFixVideoId;
     private int mSabrErrorFixAttempts;
+    private String mStallFixVideoId;
+    private int mStallFixAttempts;
 
     @Override
     public void onInit() {
@@ -66,7 +72,19 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
             boolean isCustomEngineEnabled = getPlayerTweaksData().getPlayerDataSource() == requiredEngine;
             boolean isCustomDnsEnabled = getPlayerTweaksData().getPreferredDnsType() == customDns;
             boolean isCustomDnsActive = isCustomEngineEnabled && isCustomDnsEnabled;
-            if (getPlayer().getPositionMs() == 0 && !isCustomDnsActive && !getPlayerTweaksData().isNetworkErrorFixingDisabled()) {
+            String videoId = getVideo() != null ? getVideo().videoId : null;
+            if (!Helpers.equals(videoId, mStallFixVideoId)) {
+                mStallFixVideoId = videoId;
+                mStallFixAttempts = 0;
+            }
+
+            if (++mStallFixAttempts > MAX_STALL_FIX_ATTEMPTS) {
+                // Stop here: another client switch just restarts the same wait.
+                Log.e(TAG, "Stall fix limit reached for %s, leaving buffering to recover", videoId);
+                return;
+            }
+
+            if (getPlayer().getPositionMs() == 0 && mStallFixAttempts == 1 && !isCustomDnsActive && !getPlayerTweaksData().isNetworkErrorFixingDisabled()) {
                 // Exclude possible PoToken errors. Upon resume there's no 60 sec PoToken attestation window, so a resumed video fails instantly.
                 // Wrong DNS resolving could cause hanging at start
                 // Do switch to only engine that respects custom DNS settings
@@ -79,8 +97,12 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
                 } else {
                     mVideoLoaderController.restartEngine();
                 }
+            } else if (mStallFixAttempts == 1) {
+                // First try is cheap: re-fetch the stream on the same client.
+                YouTubeServiceManager.instance().invalidateFormatCache();
+                mVideoLoaderController.reloadVideo();
             } else {
-                // Also, some clients like ANDROID_REEL may just hang at start
+                // Some clients (e.g. ANDROID_REEL) really do hang at start.
                 MessageHelpers.showLongMessage(getContext(), "Fixing stalled client...");
                 YouTubeServiceManager.instance().switchNextClientNow();
                 mVideoLoaderController.reloadVideo();

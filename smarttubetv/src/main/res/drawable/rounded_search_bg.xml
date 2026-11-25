@@ -5,14 +5,14 @@
 
     <item>
         <shape android:shape="rectangle">
-            <corners android:radius="@dimen/kutube_pill_radius" />
+            <corners android:radius="@dimen/evertube_pill_radius" />
             <gradient
                 android:angle="270"
-                android:startColor="@color/kutube_glass"
-                android:endColor="@color/kutube_surface" />
+                android:startColor="@color/evertube_glass"
+                android:endColor="@color/evertube_surface" />
             <stroke
                 android:width="1dp"
-                android:color="@color/kutube_border" />
+                android:color="@color/evertube_border" />
             <padding
                 android:left="6dp"
                 android:top="6dp"
@@ -24,8 +24,8 @@
     <!-- Inner top highlight, matching every other glass surface -->
     <item android:gravity="top" android:left="12dp" android:right="12dp" android:top="1dp" android:height="1dp">
         <shape android:shape="rectangle">
-            <corners android:radius="@dimen/kutube_pill_radius" />
-            <solid android:color="@color/kutube_sheen" />
+            <corners android:radius="@dimen/evertube_pill_radius" />
+            <solid android:color="@color/evertube_sheen" />
         </shape>
     </item>
 

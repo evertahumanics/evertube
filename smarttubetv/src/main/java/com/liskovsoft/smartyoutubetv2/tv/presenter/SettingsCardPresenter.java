@@ -51,7 +51,7 @@ public class SettingsCardPresenter extends Presenter {
         TextView textView = container.findViewById(R.id.settings_title);
         if (glass) {
             textView.setBackgroundColor(ContextCompat.getColor(context, android.R.color.transparent));
-            textView.setTextColor(ContextCompat.getColor(context, R.color.kutube_text_primary));
+            textView.setTextColor(ContextCompat.getColor(context, R.color.evertube_text_primary));
         } else {
             textView.setBackgroundColor(mDefaultBackgroundColor);
             textView.setTextColor(mDefaultTextColor);
@@ -63,7 +63,7 @@ public class SettingsCardPresenter extends Presenter {
             if (glass) {
                 container.setBackground(ContextCompat.getDrawable(context, hasFocus
                         ? R.drawable.glass_tile_focused : R.drawable.glass_tile));
-                textView.setTextColor(ContextCompat.getColor(context, R.color.kutube_text_primary));
+                textView.setTextColor(ContextCompat.getColor(context, R.color.evertube_text_primary));
             } else {
                 int backgroundColor = hasFocus ? mSelectedBackgroundColor : mDefaultBackgroundColor;
                 int textColor = hasFocus ? mSelectedTextColor : mDefaultTextColor;

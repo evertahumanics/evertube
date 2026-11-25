@@ -60,7 +60,12 @@ public class ExoMediaSourceFactory {
     @SuppressLint("StaticFieldLeak")
     //private static ExoMediaSourceFactory sInstance;
     private static final int MAX_SEGMENTS_PER_LOAD = 1; // default - 1 (1-5)
-    private static final int SABR_READ_TIMEOUT_MS = 4_000;
+    // SABR media requests used to time out after 4s, five times stricter than the
+    // 20s used everywhere else. On a high-latency or congested link the very first
+    // SABR response can take longer than that, which surfaces as a stall and
+    // triggers the client-switch loop. Stalls are already detected by
+    // BufferingDetector, so a generous read timeout is safe here.
+    private static final int SABR_READ_TIMEOUT_MS = 20_000;
     private static final String USER_AGENT = DefaultHeaders.APP_USER_AGENT;
     @SuppressLint("StaticFieldLeak")
     private static final DefaultBandwidthMeter BANDWIDTH_METER = new DefaultBandwidthMeter();

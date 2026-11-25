@@ -1,5 +1,5 @@
 #!/bin/bash
-# Install the kuTube debug APK on the TV over Tailscale, launch it, and capture
+# Install the evertube debug APK on the TV over Tailscale, launch it, and capture
 # a screenshot. Safe to re-run: it waits for the device instead of failing fast.
 #
 #   ./tools/install_over_tailnet.sh                # default TV address
@@ -8,7 +8,7 @@ set -u
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ADB="$ROOT/.android-sdk/platform-tools/adb"
-APK="$ROOT/smarttubetv/build/outputs/apk/stfdroid/debug/SmartTube_fdroid_32.82_armeabi-v7a.apk"
+APK="$ROOT/smarttubetv/build/outputs/apk/stfdroid/debug/evertube_fdroid_32.82_armeabi-v7a.apk"
 PKG="app.smarttube.fdroid"
 TARGET="${1:-100.85.233.98:5555}"
 OUT="$ROOT/.preview"

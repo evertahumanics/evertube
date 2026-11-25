@@ -54,7 +54,7 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     }
 
     /**
-     * kuTube: the sidebar gets floating frosted pills instead of a flat highlight,
+     * evertube: the sidebar gets floating frosted pills instead of a flat highlight,
      * so the focused section reads as a piece of glass on the rail.
      */
     private void applyGlassRail(View view) {

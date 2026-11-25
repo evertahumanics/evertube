@@ -32,7 +32,7 @@
         android:layout_gravity="center"
         android:visibility="invisible" />
 
-    <!-- kuTube: duration chip, bottom-right of the thumbnail -->
+    <!-- evertube: duration chip, bottom-right of the thumbnail -->
     <TextView
         android:id="@+id/duration_text"
         android:layout_width="wrap_content"
@@ -42,7 +42,7 @@
         android:background="@drawable/duration_badge_bg"
         android:fontFamily="sans-serif-medium"
         android:includeFontPadding="false"
-        android:textColor="@color/kutube_text_primary"
+        android:textColor="@color/evertube_text_primary"
         android:textSize="12sp"
         android:visibility="gone" />
 

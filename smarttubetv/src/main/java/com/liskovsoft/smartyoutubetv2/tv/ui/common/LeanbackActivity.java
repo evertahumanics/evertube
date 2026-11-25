@@ -3,9 +3,6 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.common;
 import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.view.KeyEvent;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.FrameLayout;
 
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
@@ -19,7 +16,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.keyhandler.DoubleBackManager2;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity;
-import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.glass.KutubeAmbientView;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.glass.AmbientBackdrop;
 
 /**
  * This parent class contains common methods that run in every activity such as search.
@@ -64,31 +61,21 @@ public abstract class LeanbackActivity extends MotherActivity {
     }
 
     /**
-     * The ambient backdrop must live on the decor view: inside the content it is
-     * painted over by the browse fragment, and as a window background drawable
-     * its invalidations were not reaching the screen.
+     * The animated backdrop must live on the decor view: inside the content
+     * it is painted over by the browse fragment, and as a window background
+     * drawable its invalidations never reach the screen.
      */
     private void attachAmbientBackground() {
         if (!MainUIData.instance(this).getColorScheme().isGlass) {
             return;
         }
-
-        View decor = getWindow().getDecorView();
-        if (!(decor instanceof ViewGroup)) {
+        // Playback owns the screen with video. A field nobody can see would only
+        // cost frames during decode, so it is not attached there at all.
+        if (this instanceof PlaybackActivity) {
             return;
         }
 
-        ViewGroup root = (ViewGroup) decor;
-        if (root.findViewWithTag(KutubeAmbientView.TAG) != null) {
-            return;
-        }
-
-        KutubeAmbientView ambient = new KutubeAmbientView(this);
-        ambient.setTag(KutubeAmbientView.TAG);
-        root.addView(ambient, 0,
-                new FrameLayout.LayoutParams(
-                        FrameLayout.LayoutParams.MATCH_PARENT,
-                        FrameLayout.LayoutParams.MATCH_PARENT));
+        AmbientBackdrop.attachTo(this);
     }
 
     @Override

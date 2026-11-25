@@ -3,14 +3,14 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <corners android:radius="@dimen/kutube_panel_radius" />
+            <corners android:radius="@dimen/evertube_panel_radius" />
             <gradient
                 android:angle="270"
-                android:startColor="@color/kutube_glass_strong"
-                android:endColor="@color/kutube_glass" />
+                android:startColor="@color/evertube_glass_strong"
+                android:endColor="@color/evertube_glass" />
             <stroke
                 android:width="2dp"
-                android:color="@color/kutube_accent_soft" />
+                android:color="@color/evertube_accent_soft" />
         </shape>
     </item>
 </layer-list>

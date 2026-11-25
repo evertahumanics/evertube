@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import android.annotation.SuppressLint;
+import android.app.ActivityManager;
 import android.content.Context;
 import android.os.Build;
 import android.os.Build.VERSION;
@@ -717,6 +718,35 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         return DeviceHelpers.isVP9ResolutionSupported(2160) ? FormatItem.AUDIO_51_AC3 : FormatItem.AUDIO_HQ_MP4A;
     }
 
+
+    /**
+     * Heuristic for devices where the highest advertised format is more than the
+     * SoC can decode smoothly: 32-bit ABIs with modest RAM (typical TV boxes).
+     */
+    private boolean isLowPowerDevice() {
+        boolean is32Bit = false;
+        for (String abi : Build.SUPPORTED_ABIS) {
+            if (abi != null && abi.contains("armeabi-v7a")) {
+                is32Bit = true;
+            }
+        }
+
+        if (!is32Bit) {
+            return false;
+        }
+
+        try {
+            Context context = mPrefs.getContext();
+            ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+            ActivityManager.MemoryInfo info = new ActivityManager.MemoryInfo();
+            am.getMemoryInfo(info);
+            long totalMb = info.totalMem / (1024 * 1024);
+            return totalMb < 3_500;
+        } catch (Exception e) {
+            return true; // 32-bit without a readable RAM figure: assume the worst
+        }
+    }
+
     public FormatItem getDefaultVideoFormat() {
         FormatItem formatItem = mDefaultVideoFormats.get(Build.MODEL);
 
@@ -725,8 +755,13 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
                 formatItem = FormatItem.VIDEO_SD_AVC_30;
             } else if (VERSION.SDK_INT <= 23 && DeviceHelpers.isVP9ResolutionSupported(1080)) {
                 formatItem = FormatItem.VIDEO_FHD_VP9_60;
-            } else if (DeviceHelpers.isVP9ResolutionSupported(2160)) {
+            } else if (DeviceHelpers.isVP9ResolutionSupported(2160) && !isLowPowerDevice()) {
                 formatItem = FormatItem.VIDEO_4K_VP9_60;
+            } else if (isLowPowerDevice()) {
+                // 32-bit / low-RAM TVs advertise 4K VP9 but cannot sustain it; the
+                // result looks like endless buffering. Start them on AVC 1080p30,
+                // which every one of these decoders handles smoothly.
+                formatItem = FormatItem.VIDEO_FHD_AVC_30;
             } else if (DeviceHelpers.isVP9ResolutionSupported(1080)) {
                 formatItem = FormatItem.VIDEO_FHD_VP9_60;
             }

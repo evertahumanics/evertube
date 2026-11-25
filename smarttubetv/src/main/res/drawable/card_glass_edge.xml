@@ -8,7 +8,7 @@
         android:right="1dp"
         android:bottom="1dp">
         <shape android:shape="rectangle">
-            <corners android:radius="@dimen/kutube_card_corner_radius" />
+            <corners android:radius="@dimen/evertube_card_corner_radius" />
             <solid android:color="@android:color/transparent" />
             <stroke
                 android:width="1dp"

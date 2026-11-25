@@ -2,36 +2,41 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.glass;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.RadialGradient;
+import android.graphics.Rect;
 import android.graphics.Shader;
 import android.view.View;
 import android.view.animation.AnimationUtils;
 import android.view.animation.LinearInterpolator;
 
 /**
- * kuTube animated mesh gradient backdrop.
+ * kuTube animated mesh-gradient backdrop.
  *
- * A navy base with five tinted blobs that orbit on their own elliptical paths at
- * different (integer) speeds, so the field keeps reshuffling instead of
- * ping-ponging between two positions.
+ * A navy base with five tinted blobs orbiting on their own elliptical paths at
+ * different integer speeds, so the field keeps reshuffling instead of
+ * ping-ponging. Speeds are integers, therefore the loop is seamless.
  *
- * Every angular term is sin/cos of 2*pi*speed*t with integer speeds, so the
- * motion loops seamlessly when the animator restarts.
- *
- * Must be attached to the window decor: inside the content it is painted over by
- * the browse fragment, and as a window-background drawable its invalidations
- * never reached the screen.
+ * Rendering notes (this device is an armv7 TV with a weak GPU):
+ * - The field is drawn into a downscaled bitmap and upscaled once per frame, so
+ *   five large radial shaders cost 1/9 of the fill rate. The gradients are soft,
+ *   so the upscale is invisible.
+ * - Redraws are capped at ~20fps and skipped when nothing changed enough.
+ * - Attached to the window decor only for browse-like screens; playback does not
+ *   install it at all (the video surface covers it anyway).
  */
 public class KutubeAmbientView extends View {
     public static final String TAG = "kutube_ambient";
 
     private static final int BASE_COLOR = Color.parseColor("#060A16");
     private static final long DURATION_MS = 28_000L;
-    private static final long FRAME_INTERVAL_MS = 40L;
+    private static final long FRAME_INTERVAL_MS = 50L;
+    /** Backdrop buffer divisor: 3 means 1/9 of the pixels are shaded. */
+    private static final int DOWNSCALE = 3;
 
     /** One drifting colour blob. All geometry is expressed in view fractions. */
     private static final class Blob {
@@ -69,11 +74,18 @@ public class KutubeAmbientView extends View {
 
     private final Paint mBasePaint = new Paint();
     private final Paint mBlobPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mBlitPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Matrix mShaderMatrix = new Matrix();
+    private final Rect mDstRect = new Rect();
     private final float[] mRadiusPx = new float[BLOBS.length];
     private final RadialGradient[] mGradients = new RadialGradient[BLOBS.length];
 
+    private Bitmap mField;
+    private Canvas mFieldCanvas;
+    private int mFieldWidth;
+    private int mFieldHeight;
     private int mGradientWidth;
+
     private float mProgress;
     private long mLastFrameMs;
     private ValueAnimator mAnimator;
@@ -88,7 +100,21 @@ public class KutubeAmbientView extends View {
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        buildGradients(w);
+        prepareField(w, h);
+    }
+
+    private void prepareField(int w, int h) {
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+
+        mFieldWidth = Math.max(1, w / DOWNSCALE);
+        mFieldHeight = Math.max(1, h / DOWNSCALE);
+        mField = Bitmap.createBitmap(mFieldWidth, mFieldHeight, Bitmap.Config.ARGB_8888);
+        mFieldCanvas = new Canvas(mField);
+        mDstRect.set(0, 0, w, h);
+
+        buildGradients(mFieldWidth);
     }
 
     private void buildGradients(int width) {
@@ -115,8 +141,19 @@ public class KutubeAmbientView extends View {
             return;
         }
 
-        canvas.drawRect(0, 0, w, h, mBasePaint);
-        buildGradients(w);
+        if (mField == null || mFieldCanvas == null || mFieldWidth <= 0) {
+            canvas.drawRect(0, 0, w, h, mBasePaint);
+            return;
+        }
+
+        renderField();
+        canvas.drawBitmap(mField, null, mDstRect, mBlitPaint);
+    }
+
+    /** Paints the whole field into the downscaled buffer. */
+    private void renderField() {
+        Canvas field = mFieldCanvas;
+        field.drawColor(BASE_COLOR);
 
         double tau = Math.PI * 2;
         double t = mProgress;
@@ -128,13 +165,15 @@ public class KutubeAmbientView extends View {
                 continue;
             }
 
-            float cx = w * (blob.baseX + blob.ampX * (float) Math.sin(tau * blob.speedX * t + blob.phaseX * tau));
-            float cy = h * (blob.baseY + blob.ampY * (float) Math.cos(tau * blob.speedY * t + blob.phaseY * tau));
+            float cx = mFieldWidth * (blob.baseX + blob.ampX
+                    * (float) Math.sin(tau * blob.speedX * t + blob.phaseX * tau));
+            float cy = mFieldHeight * (blob.baseY + blob.ampY
+                    * (float) Math.cos(tau * blob.speedY * t + blob.phaseY * tau));
 
             mBlobPaint.setShader(gradient);
             mShaderMatrix.setTranslate(cx, cy);
             gradient.setLocalMatrix(mShaderMatrix);
-            canvas.drawCircle(cx, cy, mRadiusPx[i], mBlobPaint);
+            field.drawCircle(cx, cy, mRadiusPx[i], mBlobPaint);
         }
 
         mBlobPaint.setShader(null);
@@ -167,7 +206,6 @@ public class KutubeAmbientView extends View {
             return;
         }
 
-        // RESTART, not REVERSE: mesh motion is a continuous loop, not a ping-pong.
         mAnimator = ValueAnimator.ofFloat(0f, 1f);
         mAnimator.setDuration(DURATION_MS);
         mAnimator.setRepeatCount(ValueAnimator.INFINITE);

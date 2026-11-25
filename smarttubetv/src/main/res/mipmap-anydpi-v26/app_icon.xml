@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- kuTube adaptive icon: gradient tile sits inside the 66% safe zone of the
+<!-- evertube adaptive icon: gradient tile sits inside the 66% safe zone of the
      foreground layer, so launcher masks never clip the play mark. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/kutube_icon_bg" />
+    <background android:drawable="@color/evertube_icon_bg" />
     <foreground android:drawable="@mipmap/app_icon_foreground" />
 </adaptive-icon>

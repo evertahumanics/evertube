@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- kuTube video card: 16:9 thumbnail with a text-only information area.
+<!-- evertube video card: 16:9 thumbnail with a text-only information area.
      Leanback's own title/content views are still inflated into info_field by
      ImageCardView, but ComplexImageCardView hides them and binds these views
      instead, so the card matches the reference layout exactly. -->
@@ -17,7 +17,7 @@
     <androidx.leanback.widget.NonOverlappingRelativeLayout
         android:id="@+id/info_field"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/kutube_card_info_height"
+        android:layout_height="@dimen/evertube_card_info_height"
         style="?attr/imageCardViewInfoAreaStyle">
 
         <TextView
@@ -32,8 +32,8 @@
             android:includeFontPadding="false"
             android:lineSpacingExtra="2dp"
             android:maxLines="2"
-            android:textColor="@color/kutube_text_primary"
-            android:textSize="@dimen/kutube_card_title_text_size" />
+            android:textColor="@color/evertube_text_primary"
+            android:textSize="@dimen/evertube_card_title_text_size" />
 
         <ImageView
             android:id="@+id/card_menu"
@@ -45,7 +45,7 @@
             android:contentDescription="@string/header_icon"
             android:padding="5dp"
             android:src="@drawable/ic_more_vert"
-            app:tint="@color/kutube_text_secondary" />
+            app:tint="@color/evertube_text_secondary" />
 
         <TextView
             android:id="@+id/card_channel"
@@ -53,13 +53,13 @@
             android:layout_height="wrap_content"
             android:layout_below="@id/card_title"
             android:layout_alignParentStart="true"
-            android:layout_marginTop="@dimen/kutube_card_line_gap"
+            android:layout_marginTop="@dimen/evertube_card_line_gap"
             android:ellipsize="end"
             android:fontFamily="sans-serif"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:textColor="@color/kutube_text_secondary"
-            android:textSize="@dimen/kutube_card_channel_text_size" />
+            android:textColor="@color/evertube_text_secondary"
+            android:textSize="@dimen/evertube_card_channel_text_size" />
 
         <TextView
             android:id="@+id/card_meta"
@@ -72,8 +72,8 @@
             android:fontFamily="sans-serif"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:textColor="@color/kutube_text_muted"
-            android:textSize="@dimen/kutube_card_meta_text_size" />
+            android:textColor="@color/evertube_text_muted"
+            android:textSize="@dimen/evertube_card_meta_text_size" />
 
     </androidx.leanback.widget.NonOverlappingRelativeLayout>
 </merge>

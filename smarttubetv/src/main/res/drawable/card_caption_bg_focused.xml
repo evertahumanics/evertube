@@ -8,8 +8,8 @@
     <corners
         android:topLeftRadius="0dp"
         android:topRightRadius="0dp"
-        android:bottomLeftRadius="@dimen/kutube_card_corner_radius"
-        android:bottomRightRadius="@dimen/kutube_card_corner_radius" />
+        android:bottomLeftRadius="@dimen/evertube_card_corner_radius"
+        android:bottomRightRadius="@dimen/evertube_card_corner_radius" />
     <gradient
         android:angle="270"
         android:startColor="#CC3A5482"

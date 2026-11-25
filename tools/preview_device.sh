@@ -1,5 +1,5 @@
 #!/bin/bash
-# Boot the kuTube preview emulator, install the debug APK and capture screenshots.
+# Boot the evertube preview emulator, install the debug APK and capture screenshots.
 # Everything runs in one shot so the sandbox only has to be widened once.
 set -u
 
@@ -7,7 +7,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SDK="$ROOT/.android-sdk"
 ADB="$SDK/platform-tools/adb"
 EMU="$SDK/emulator/emulator"
-APK="$ROOT/smarttubetv/build/outputs/apk/stfdroid/debug/SmartTube_fdroid_32.82_arm64-v8a.apk"
+APK="$ROOT/smarttubetv/build/outputs/apk/stfdroid/debug/evertube_fdroid_32.82_arm64-v8a.apk"
 OUT="$ROOT/.preview"
 LOG="$OUT/emulator.log"
 
@@ -19,7 +19,7 @@ mkdir -p "$OUT"
 rm -f "$OUT"/*.png
 
 echo "== launching emulator =="
-"$EMU" -avd kutube_tv -no-window -no-audio -no-boot-anim \
+"$EMU" -avd evertube_tv -no-window -no-audio -no-boot-anim \
        -gpu swiftshader_indirect -no-snapshot -wipe-data >"$LOG" 2>&1 &
 EMU_PID=$!
 trap 'kill $EMU_PID 2>/dev/null' EXIT

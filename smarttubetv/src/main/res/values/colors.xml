@@ -70,49 +70,49 @@
     <color name="lb_speech_orb_not_recording_icon">@color/orb_icon_color</color>
 
     <!-- ============================================================ -->
-    <!-- kuTube design tokens: dark navy + blue/violet Liquid Glass    -->
-    <!-- Alpha steps map to a deliberate hierarchy: surface < glass   -->
-    <!-- < glassStrong. Every panel reuses these, never raw hex.       -->
-    <!-- ============================================================ -->
+    <!-- evertube design tokens: Violet Liquid Glass                    -->
+    <!-- Alpha steps map to a deliberate hierarchy: surface < glass    -->
+    <!-- < glassStrong. Every panel reuses these, never raw hex.        -->
+    <!-- ============================================================= -->
 
-    <!-- Base environment -->
-    <color name="kutube_bg">#080E20</color>
-    <color name="kutube_bg_secondary">#101A30</color>
-    <color name="kutube_bg_elevated">#0B1220</color>
+    <!-- Base environment: deep indigo, the dominant tone -->
+    <color name="evertube_bg">#0B0918</color>
+    <color name="evertube_bg_secondary">#17112E</color>
+    <color name="evertube_bg_elevated">#080612</color>
 
-    <!-- Ambient light sources: soft blue, violet and indigo blooms -->
-    <color name="kutube_glow_blue">#40294C94</color>
-    <color name="kutube_glow_violet">#38493477</color>
-    <color name="kutube_glow_indigo">#262B3F7A</color>
+    <!-- Ambient light sources: violet key, indigo body, lavender glint -->
+    <color name="evertube_glow_violet">#2E8B5CF6</color>
+    <color name="evertube_glow_indigo">#2E4F46E5</color>
+    <color name="evertube_glow_lavender">#26A78BFA</color>
 
     <!-- Glass hierarchy -->
-    <color name="kutube_surface">#0DFFFFFF</color>
-    <color name="kutube_glass">#12FFFFFF</color>
-    <color name="kutube_glass_strong">#1CFFFFFF</color>
-    <color name="kutube_glass_max">#24FFFFFF</color>
-    <color name="kutube_border">#24FFFFFF</color>
-    <color name="kutube_border_soft">#14FFFFFF</color>
-    <color name="kutube_border_bright">#8CFFFFFF</color>
-    <color name="kutube_sheen">#1FFFFFFF</color>
-    <color name="kutube_scrim">#66070B14</color>
+    <color name="evertube_surface">#0DFFFFFF</color>
+    <color name="evertube_glass">#12FFFFFF</color>
+    <color name="evertube_glass_strong">#1CFFFFFF</color>
+    <color name="evertube_glass_max">#24FFFFFF</color>
+    <color name="evertube_border">#24FFFFFF</color>
+    <color name="evertube_border_soft">#14FFFFFF</color>
+    <color name="evertube_border_bright">#8CFFFFFF</color>
+    <color name="evertube_sheen">#1FFFFFFF</color>
+    <color name="evertube_scrim">#660B0918</color>
 
-    <color name="kutube_icon_bg">#0B1022</color>
+    <color name="evertube_icon_bg">#0B1022</color>
 
     <!-- Type -->
-    <color name="kutube_text_primary">#F5F7FF</color>
-    <color name="kutube_text_secondary">#AAB4C8</color>
-    <color name="kutube_text_muted">#94A0B6</color>
+    <color name="evertube_text_primary">#F5F7FF</color>
+    <color name="evertube_text_secondary">#AAB4C8</color>
+    <color name="evertube_text_muted">#94A0B6</color>
 
     <!-- Accents -->
-    <color name="kutube_accent">#75A9FF</color>
-    <color name="kutube_accent_purple">#A78BFA</color>
-    <color name="kutube_accent_soft">#5975A9FF</color>
-    <color name="kutube_accent_glow">#6675A9FF</color>
+    <color name="evertube_accent">#75A9FF</color>
+    <color name="evertube_accent_purple">#A78BFA</color>
+    <color name="evertube_accent_soft">#5975A9FF</color>
+    <color name="evertube_accent_glow">#6675A9FF</color>
 
     <!-- Dialogs / preference overlays: translucent navy panel body -->
     <color name="lb_preference_decor_list_background">#E60B1220</color>
 
     <!-- Search field (overrides the leanback defaults) -->
-    <color name="lb_search_bar_text">@color/kutube_text_primary</color>
-    <color name="lb_search_bar_hint">@color/kutube_text_muted</color>
+    <color name="lb_search_bar_text">@color/evertube_text_primary</color>
+    <color name="lb_search_bar_hint">@color/evertube_text_muted</color>
 </resources>

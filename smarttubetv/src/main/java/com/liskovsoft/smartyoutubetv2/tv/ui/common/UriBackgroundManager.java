@@ -43,7 +43,7 @@ public class UriBackgroundManager {
     private void prepareBackgroundManager() {
         mBackgroundManager = BackgroundManager.getInstance(mActivity);
         mBackgroundManager.attach(mActivity.getWindow());
-        // kuTube: the Liquid Glass environment supplies the backdrop itself, so the
+        // evertube: the Liquid Glass environment supplies the backdrop itself, so the
         // manager paints the ambient gradient instead of a flat shelf colour. Without
         // this the transparent shelf colour dims everything back to neutral grey.
         if (MainUIData.instance(mActivity).getColorScheme().isGlass) {

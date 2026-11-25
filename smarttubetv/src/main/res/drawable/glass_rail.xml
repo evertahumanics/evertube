@@ -8,15 +8,15 @@
         android:top="10dp"
         android:bottom="10dp">
         <shape android:shape="rectangle">
-            <corners android:radius="@dimen/kutube_rail_radius" />
+            <corners android:radius="@dimen/evertube_rail_radius" />
             <gradient
                 android:angle="270"
-                android:startColor="@color/kutube_glass"
-                android:centerColor="@color/kutube_surface"
-                android:endColor="@color/kutube_surface" />
+                android:startColor="@color/evertube_glass"
+                android:centerColor="@color/evertube_surface"
+                android:endColor="@color/evertube_surface" />
             <stroke
                 android:width="1dp"
-                android:color="@color/kutube_border" />
+                android:color="@color/evertube_border" />
         </shape>
     </item>
     <item
@@ -25,8 +25,8 @@
         android:top="11dp"
         android:height="1dp">
         <shape android:shape="rectangle">
-            <corners android:radius="@dimen/kutube_rail_radius" />
-            <solid android:color="@color/kutube_sheen" />
+            <corners android:radius="@dimen/evertube_rail_radius" />
+            <solid android:color="@color/evertube_sheen" />
         </shape>
     </item>
 </layer-list>

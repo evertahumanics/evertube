@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate kuTube brand assets (logo concept #8).
+"""Generate evertube brand assets (logo concept #8).
 
 Concept: a rounded-square tile with a red -> violet diagonal gradient, a white
 play symbol, and a north-pointing compass needle cut out of the play so the
@@ -159,24 +159,22 @@ def trim(img, margin=2):
 
 
 def make_wordmark(height=64):
-    """Icon + 'ku' heavy / 'Tube' light, tight horizontal lockup."""
+    """Icon + one unbroken 'evertube' word: single weight, single colour."""
+    text = "evertube"
     icon = make_icon(height)
-    font_big = load_font(int(height * 0.72), "Bold")
-    font_small = load_font(int(height * 0.58), "Light")
+    font = load_font(int(height * 0.58), "Medium")
 
     probe = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
-    ku_w = probe.textlength("ku", font=font_big)
-    tube_w = probe.textlength("Tube", font=font_small)
-    gap = int(height * 0.22)
-    width = int(height + gap + ku_w + int(height * 0.10) + tube_w + 4)
+    text_w = probe.textlength(text, font=font)
+    gap = int(height * 0.26)
+    width = int(height + gap + text_w + 4)
 
     canvas = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     canvas.alpha_composite(icon, (0, 0))
     d = ImageDraw.Draw(canvas)
-    x = height + gap
-    d.text((x, height * 0.10), "ku", font=font_big, fill=WHITE + (255,))
-    d.text((x + ku_w + height * 0.10, height * 0.26), "Tube", font=font_small,
-           fill=(196, 200, 214, 255))
+    left, top, right, bottom = d.textbbox((0, 0), text, font=font)
+    baseline_y = (height - (bottom - top)) / 2 - top
+    d.text((height + gap - left, baseline_y), text, font=font, fill=WHITE + (255,))
     return trim(canvas)
 
 
@@ -196,7 +194,7 @@ def main():
         "app_icon.png": make_icon(320),
         "app_icon_alt.png": make_icon(320),
         "app_icon_foreground.png": make_adaptive_foreground(432),
-        "app_logo_kutube.png": make_wordmark(72),
+        "app_logo_evertube.png": make_wordmark(72),
         "app_banner.png": make_banner(),
     }
     for name, img in assets.items():

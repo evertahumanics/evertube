@@ -1,57 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- kuTube: softly lit navy environment.
-     A flat base plus three very low-alpha light blooms (blue, violet, indigo)
-     positioned behind the main surfaces so glass components have something
-     atmospheric to sit on. Nothing here is strong enough to fight the text. -->
+<!-- evertube: Violet Liquid Glass environment (static fallback).
+
+     The live browse and detail screens use AmbientBackdrop, which paints the
+     animated version of exactly this composition. This drawable is the still
+     frame for windows that cannot host the animated view (guided steps, dialogs),
+     so every surface shares the same indigo atmosphere and violet light even when
+     nothing is moving. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Base: navy, barely lifting towards the top -->
+    <!-- The sheet: deep indigo that lifts towards a soft diagonal highlight -->
     <item>
         <shape android:shape="rectangle">
             <gradient
-                android:angle="270"
-                android:startColor="@color/kutube_bg_secondary"
-                android:centerColor="@color/kutube_bg"
-                android:endColor="@color/kutube_bg"
+                android:angle="285"
+                android:startColor="@color/evertube_bg_secondary"
+                android:centerColor="@color/evertube_bg"
+                android:endColor="@color/evertube_bg_elevated"
                 android:type="linear" />
         </shape>
     </item>
 
-    <!-- Blue bloom, upper left: the primary light source -->
+    <!-- Violet key, upper left: the studio source that defines the surface -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:type="radial"
-                android:centerX="0.42"
-                android:centerY="0.04"
-                android:gradientRadius="1500dp"
-                android:startColor="@color/kutube_glow_blue"
+                android:centerX="0.22"
+                android:centerY="0.14"
+                android:gradientRadius="1400dp"
+                android:startColor="@color/evertube_glow_violet"
                 android:endColor="@android:color/transparent" />
         </shape>
     </item>
 
-    <!-- Indigo wash through the middle -->
+    <!-- Indigo body through the middle: gives the glass its volume -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:type="radial"
-                android:centerX="0.52"
+                android:centerX="0.62"
                 android:centerY="0.55"
-                android:gradientRadius="1600dp"
-                android:startColor="@color/kutube_glow_indigo"
+                android:gradientRadius="1500dp"
+                android:startColor="@color/evertube_glow_indigo"
                 android:endColor="@android:color/transparent" />
         </shape>
     </item>
 
-    <!-- Violet bloom, lower right -->
+    <!-- Lavender glint on the lit edge -->
     <item>
         <shape android:shape="rectangle">
             <gradient
                 android:type="radial"
-                android:centerX="0.86"
-                android:centerY="0.95"
-                android:gradientRadius="1300dp"
-                android:startColor="@color/kutube_glow_violet"
+                android:centerX="0.88"
+                android:centerY="0.30"
+                android:gradientRadius="900dp"
+                android:startColor="@color/evertube_glow_lavender"
+                android:endColor="@android:color/transparent" />
+        </shape>
+    </item>
+
+    <!-- Shadow mass, lower right: the unlit side of the glass -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.82"
+                android:centerY="0.84"
+                android:gradientRadius="1200dp"
+                android:startColor="#40000000"
                 android:endColor="@android:color/transparent" />
         </shape>
     </item>

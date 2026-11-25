@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- kuTube player OSD shelf: keeps the dark scrim that makes controls legible
+<!-- evertube player OSD shelf: keeps the dark scrim that makes controls legible
      over video, then adds a faint glass tint and a top hairline so the bar reads
      as a translucent surface rather than a plain gradient. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
