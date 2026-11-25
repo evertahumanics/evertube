@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.multidex.MultiDexApplication;
 import androidx.work.Configuration;
 
+import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
@@ -54,9 +55,30 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         //System.setProperty("java.net.preferIPv4Stack" , "true");
     }
 
+
+    private void warmUpCodecCache() {
+        Thread thread = new Thread(() -> {
+            try {
+                DeviceHelpers.isVP9ResolutionSupported(2160);
+                DeviceHelpers.isVP9ResolutionSupported(1080);
+                DeviceHelpers.isAV1Supported();
+            } catch (Throwable ignored) {
+                // Best effort only: never let a warm-up break startup.
+            }
+        }, "codec-warmup");
+        thread.setPriority(Thread.MIN_PRIORITY);
+        thread.start();
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
+
+        // Enumerating MediaCodec capabilities costs ~1s on this class of TV and used
+        // to happen on the main thread the first time a video was opened (the codec
+        // list is initialised lazily inside PlayerData.restoreState). Warm the cache
+        // here, off the UI thread, so opening a video does not stutter.
+        warmUpCodecCache();
 
         // ByeByeDPI fix
         // https://android-review.googlesource.com/c/platform/external/conscrypt/+/89408/

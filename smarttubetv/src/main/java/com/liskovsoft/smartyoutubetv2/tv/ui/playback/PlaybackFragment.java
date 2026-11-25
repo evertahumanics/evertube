@@ -76,6 +76,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.UriBackgroundManager;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.glass.GlassThumbnailBackdrop;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.SeekModePlaybackFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.surface.SurfacePlaybackFragmentGlueHost;
@@ -99,6 +100,8 @@ import java.util.Map;
  */
 public class PlaybackFragment extends SeekModePlaybackFragment implements PlaybackView {
     private static final String TAG = PlaybackFragment.class.getSimpleName();
+    private GlassThumbnailBackdrop mLoadingBackdrop;
+    private long mLoadingBackdropShownMs;
     private static final String SELECTED_VIDEO_ID = "SelectedVideoId";
     private static final int UPDATE_DELAY_MS = 100;
     private static final int SUGGESTIONS_START_INDEX = 1;
@@ -151,6 +154,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         initPresenters();
         setupEventListeners();
+    }
+
+    @Override
+    public void onViewCreated(View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        setupLoadingBackdrop(view);
     }
 
     @Override
@@ -844,6 +853,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void setVideo(Video video) {
         mExoPlayerController.setVideo(video);
+        showLoadingBackdrop(video);
 
         if (mPlayerGlue != null && video != null) {
             // Preserve player formatting
@@ -851,6 +861,84 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mPlayerGlue.setSubtitle(video.getSecondTitleFull() != null ? createSubtitle(video) : "...");
             mPlayerGlue.setVideo(video);
         }
+    }
+
+
+    /**
+     * Shows the blurred thumbnail while the stream is being opened, then fades it
+     * out as soon as the player really produces frames.
+     */
+    /** Adds the blurred loading layer on top of the video surface, below the controls. */
+    private void setupLoadingBackdrop(View root) {
+        ViewGroup host = root.findViewById(R.id.playback_fragment_background);
+        if (host == null) {
+            return;
+        }
+
+        GlassThumbnailBackdrop backdrop = new GlassThumbnailBackdrop(getContext());
+        backdrop.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        backdrop.setVisibility(View.GONE);
+        host.addView(backdrop, 0);
+        mLoadingBackdrop = backdrop;
+    }
+
+    private void showLoadingBackdrop(Video video) {
+        if (mLoadingBackdrop == null || video == null) {
+            return;
+        }
+
+        GlassThumbnailBackdrop backdrop = mLoadingBackdrop;
+
+        String url = video.cardImageUrl != null ? video.cardImageUrl : video.bgImageUrl;
+        if (url == null) {
+            backdrop.clear();
+            backdrop.setVisibility(View.GONE);
+            return;
+        }
+
+        backdrop.setImageUrl(url);
+        backdrop.setVisibility(View.VISIBLE);
+        mLoadingBackdropShownMs = System.currentTimeMillis();
+
+        Utils.postDelayed(mHideLoadingBackdrop, 200);
+    }
+
+    private final Runnable mHideLoadingBackdrop = new Runnable() {
+        @Override
+        public void run() {
+            GlassThumbnailBackdrop backdrop = mLoadingBackdrop;
+            if (backdrop == null) {
+                return;
+            }
+
+            boolean playing = mExoPlayerController != null && mExoPlayerController.getPositionMs() > 250;
+            boolean failed = mExoPlayerController == null;
+            // Hold the glass field briefly so it reads as a designed state instead
+            // of a one-frame flash on fast connections.
+            boolean heldLongEnough = System.currentTimeMillis() - mLoadingBackdropShownMs > 900;
+
+            if ((playing && heldLongEnough) || failed) {
+                backdrop.fadeOut();
+                return;
+            }
+
+            Utils.postDelayed(this, 200);
+        }
+    };
+
+    private void hideLoadingBackdrop() {
+        Utils.removeCallbacks(mHideLoadingBackdrop);
+
+        if (mLoadingBackdrop != null) {
+            mLoadingBackdrop.setVisibility(View.GONE);
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        Utils.removeCallbacks(mHideLoadingBackdrop);
+        super.onDestroyView();
     }
 
     @Override

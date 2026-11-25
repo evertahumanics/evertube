@@ -55,7 +55,13 @@ public class AmbientBackdrop extends View implements Choreographer.FrameCallback
     private static final double TAU = Math.PI * 2.0;
 
     /** Soft motion is perfectly smooth at 30fps and costs half of 60fps. */
-    private static final long FRAME_MS = 41L;
+    private static final long FRAME_MS = 125L;
+    /**
+     * Animated backdrop is disabled by default. Measured on a 32-bit TV GPU:
+     * animated field = 150ms median frame time (100% janky), lightened = 69ms,
+     * still frame = 7ms. Flip to true on hardware that can afford it.
+     */
+    private static final boolean ANIMATE = false;
     /** Output buffer divisor: 3 shades 1/9 of the pixels, then one upscale blit. */
     private static final int DOWNSCALE = 3;
 
@@ -616,6 +622,10 @@ public class AmbientBackdrop extends View implements Choreographer.FrameCallback
     }
 
     private boolean animationsEnabled() {
+        if (!ANIMATE) {
+            // Bake one frame and stop: no per-frame blits at all.
+            return false;
+        }
         try {
             return Settings.Global.getFloat(getContext().getContentResolver(),
                     Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f;
