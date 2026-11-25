@@ -9,6 +9,7 @@ import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RadialGradient;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.os.Build;
@@ -54,7 +55,16 @@ public class AmbientBackdrop extends View implements Choreographer.FrameCallback
     private static final double TAU = Math.PI * 2.0;
 
     /** Soft motion is perfectly smooth at 30fps and costs half of 60fps. */
-    private static final long FRAME_MS = 33L;
+    private static final long FRAME_MS = 41L;
+    /** Output buffer divisor: 3 shades 1/9 of the pixels, then one upscale blit. */
+    private static final int DOWNSCALE = 3;
+
+    private Bitmap mField;
+    private Canvas mFieldCanvas;
+    private int mFieldWidth;
+    private int mFieldHeight;
+    private final Paint mFieldPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final Rect mDstRect = new Rect();
     /** Static bake resolution: soft light survives a heavy upscale. */
     private static final int BAKE_WIDTH = 320;
     private static final int SPRITE_SIZE = 128;
@@ -418,10 +428,26 @@ public class AmbientBackdrop extends View implements Choreographer.FrameCallback
             return;
         }
 
-        renderField(canvas, w, h, mElapsedNanos / 1_000_000_000f);
+        // Compose the field in a downscaled buffer, then blit it once. Drawing the
+        // ten overlapping sprites straight to a 1920x1080 surface saturates this
+        // GPU; the field is soft, so the upscale is invisible.
+        int fw = Math.max(1, w / DOWNSCALE);
+        int fh = Math.max(1, h / DOWNSCALE);
+
+        if (mField == null || mFieldWidth != fw || mFieldHeight != fh) {
+            mField = Bitmap.createBitmap(fw, fh, Bitmap.Config.ARGB_8888);
+            mFieldCanvas = new Canvas(mField);
+            mFieldWidth = fw;
+            mFieldHeight = fh;
+        }
+
+        renderField(mFieldCanvas, fw, fh, mElapsedNanos / 1_000_000_000f);
         mPaint.setAlpha(255);
-        mRect.set(0f, 0f, w, h);
-        canvas.drawBitmap(mOverlay, null, mRect, mPaint);
+        mRect.set(0f, 0f, fw, fh);
+        mFieldCanvas.drawBitmap(mOverlay, null, mRect, mPaint);
+
+        mDstRect.set(0, 0, w, h);
+        canvas.drawBitmap(mField, null, mDstRect, mFieldPaint);
     }
 
     private void renderField(Canvas canvas, int w, int h, float time) {
