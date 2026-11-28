@@ -49,10 +49,24 @@ public class TagPresenter extends LongClickPresenter {
     }
 
     private static void updateCardBackgroundColor(TagCardView view, boolean selected) {
+        if (MainUIData.instance(view.getContext()).getColorScheme().isGlass) {
+            // Rest is clean; hover lights up the border-less glass sheet.
+            view.setBackground(selected
+                    ? ContextCompat.getDrawable(view.getContext(), R.drawable.glass_card_hover)
+                    : null);
+            return;
+        }
+
         view.setBackgroundColor(selected ? sSelectedBackgroundColor : sDefaultBackgroundColor);
     }
 
     private static void updateCardTextColor(TagCardView view, boolean selected) {
+        if (MainUIData.instance(view.getContext()).getColorScheme().isGlass) {
+            view.setTextColor(ContextCompat.getColor(view.getContext(),
+                    selected ? R.color.evertube_text_primary : R.color.evertube_text_secondary));
+            return;
+        }
+
         view.setTextColor(selected ? sSelectedTextColor : sDefaultTextColor);
     }
 

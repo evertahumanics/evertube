@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.os.Build.VERSION;
 import android.util.Pair;
@@ -12,6 +13,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.GlideException;
@@ -53,16 +55,28 @@ public class ChannelCardPresenter extends LongClickPresenter {
 
         updateDimensions(context);
 
+        boolean glass = MainUIData.instance(context).getColorScheme().isGlass;
+
         @SuppressLint("InflateParams")
         View container = LayoutInflater.from(context).inflate(R.layout.channel_card, null);
-        container.setBackgroundColor(mDefaultBackgroundColor);
+        if (glass) {
+            // Nothing paints behind the glass scheme: the card floats on the
+            // environment like every other card.
+            container.setBackground(null);
+        } else {
+            container.setBackgroundColor(mDefaultBackgroundColor);
+        }
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    container.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
 
         TextView textView = container.findViewById(R.id.channel_title);
-        textView.setBackgroundColor(mDefaultBackgroundColor);
-        textView.setTextColor(mDefaultTextColor);
+        if (glass) {
+            applyGlassTitleStyle(textView, false);
+        } else {
+            textView.setBackgroundColor(mDefaultBackgroundColor);
+            textView.setTextColor(mDefaultTextColor);
+        }
 
         boolean autoScrollEnabled = isCardTextAutoScrollEnabled(context);
         if (autoScrollEnabled) {
@@ -70,12 +84,21 @@ public class ChannelCardPresenter extends LongClickPresenter {
         }
 
         container.setOnFocusChangeListener((v, hasFocus) -> {
-            int backgroundColor = hasFocus ? mSelectedBackgroundColor :
-                    textView.getTag(R.id.channel_new_content) != null ? mNewContentBackgroundColor : mDefaultBackgroundColor;
-            int textColor = hasFocus ? mSelectedTextColor : mDefaultTextColor;
-            
-            textView.setBackgroundColor(backgroundColor);
-            textView.setTextColor(textColor);
+            if (glass) {
+                // Same hover language as video cards: clean at rest, one
+                // border-less glass sheet while hovered.
+                container.setBackground(hasFocus
+                        ? ContextCompat.getDrawable(context, R.drawable.glass_card_hover)
+                        : null);
+                applyGlassTitleStyle(textView, hasFocus);
+            } else {
+                int backgroundColor = hasFocus ? mSelectedBackgroundColor :
+                        textView.getTag(R.id.channel_new_content) != null ? mNewContentBackgroundColor : mDefaultBackgroundColor;
+                int textColor = hasFocus ? mSelectedTextColor : mDefaultTextColor;
+
+                textView.setBackgroundColor(backgroundColor);
+                textView.setTextColor(textColor);
+            }
 
             if (!autoScrollEnabled) {
                 return;
@@ -104,7 +127,12 @@ public class ChannelCardPresenter extends LongClickPresenter {
         textView.setText(video.getTitle());
 
         // We should setup props each time because object may be reused by the underlying RecyclerView
-        textView.setBackgroundColor(video.hasNewContent ? mNewContentBackgroundColor : mDefaultBackgroundColor);
+        boolean glass = MainUIData.instance(context).getColorScheme().isGlass;
+        if (glass) {
+            applyGlassTitleStyle(textView, textView.hasFocus());
+        } else {
+            textView.setBackgroundColor(video.hasNewContent ? mNewContentBackgroundColor : mDefaultBackgroundColor);
+        }
         textView.setTag(R.id.channel_new_content, video.hasNewContent ? true : null);
 
 
@@ -131,6 +159,20 @@ public class ChannelCardPresenter extends LongClickPresenter {
 
         mWidth = dimens.first;
         mHeight = dimens.second;
+    }
+
+    /**
+     * Glass cards carry no opaque surface: the title sits flat on the
+     * environment, and "new content" reads through an accent-tinted title
+     * instead of a red shelf.
+     */
+    private static void applyGlassTitleStyle(TextView textView, boolean focused) {
+        textView.setBackgroundColor(Color.TRANSPARENT);
+        boolean hasNewContent = textView.getTag(R.id.channel_new_content) != null;
+        textView.setTextColor(ColorUtils.setAlphaComponent(ContextCompat.getColor(
+                textView.getContext(),
+                hasNewContent ? R.color.evertube_accent : R.color.evertube_text_primary),
+                focused ? 255 : 216));
     }
 
     protected Pair<Integer, Integer> getCardDimensPx(Context context) {

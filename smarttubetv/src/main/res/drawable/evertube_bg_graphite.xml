@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- evertube background option: Graphite — neutral dark with soft steel
+     reflections, for a monochrome look. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#171A20"
+                android:centerColor="#101318"
+                android:endColor="#0B0D10" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.2"
+                android:centerY="0.12"
+                android:gradientRadius="640dp"
+                android:startColor="#33282E3A"
+                android:endColor="#00282E3A" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.82"
+                android:centerY="0.86"
+                android:gradientRadius="560dp"
+                android:startColor="#261E242E"
+                android:endColor="#001E242E" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- evertube background option: Deep Space — cold navy with a distant blue
+     glow and a faint violet mass. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#0A1730"
+                android:centerColor="#060D1C"
+                android:endColor="#03070F" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.2"
+                android:centerY="0.12"
+                android:gradientRadius="700dp"
+                android:startColor="#332E5AA6"
+                android:endColor="#002E5AA6" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.82"
+                android:centerY="0.88"
+                android:gradientRadius="620dp"
+                android:startColor="#2B1B3D66"
+                android:endColor="#001B3D66" />
+        </shape>
+    </item>
+</layer-list>

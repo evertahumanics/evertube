@@ -43,13 +43,12 @@ public class UriBackgroundManager {
     private void prepareBackgroundManager() {
         mBackgroundManager = BackgroundManager.getInstance(mActivity);
         mBackgroundManager.attach(mActivity.getWindow());
-        // evertube: the Liquid Glass environment supplies the backdrop itself, so the
-        // manager paints the ambient gradient instead of a flat shelf colour. Without
-        // this the transparent shelf colour dims everything back to neutral grey.
+        // evertube: the Liquid Glass environment is the theme's window background
+        // (evertube_window_bg), so the manager has nothing to paint. Without this
+        // the transparent shelf colour dims everything back to neutral grey.
         if (MainUIData.instance(mActivity).getColorScheme().isGlass) {
-            // Leanback's own background view draws a full-screen drawable and
-            // would cover the animated backdrop, so leave it empty; the ambient
-            // view attached to the decor supplies the background instead.
+            // Leanback's own background view would draw a full-screen drawable
+            // over the window background, so leave it empty.
             mDefaultBackground = null;
         } else {
             mDefaultBackground = ContextCompat.getDrawable(mActivity, Helpers.getThemeAttr(mActivity, R.attr.shelfBackground));
@@ -99,6 +98,15 @@ public class UriBackgroundManager {
     }
 
     public void setDefaultBackground() {
+        if (MainUIData.instance(mActivity).getColorScheme().isGlass) {
+            // The glass environment is the default background — paint it
+            // through the manager explicitly. setDrawable(null) would fall
+            // back to the shared service's color, which playback set to
+            // opaque black, and cover the window background entirely.
+            mBackgroundManager.setDrawable(
+                    ContextCompat.getDrawable(mActivity, R.drawable.evertube_window_bg));
+            return;
+        }
         mBackgroundManager.setDrawable(mDefaultBackground);
     }
 

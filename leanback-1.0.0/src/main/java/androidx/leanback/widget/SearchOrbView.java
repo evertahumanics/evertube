@@ -51,6 +51,8 @@ public class SearchOrbView extends FrameLayout implements View.OnClickListener {
     private final int mPulseDurationMs;
     private final int mScaleDurationMs;
     private final float mUnfocusedZ;
+    /** MOD (evertube): host-supplied glass disc instead of the flat pulsing circle. */
+    private boolean mGlassStyle;
     private final float mFocusedZ;
     private ValueAnimator mColorAnimator;
     private boolean mColorAnimationEnabled;
@@ -149,6 +151,12 @@ public class SearchOrbView extends FrameLayout implements View.OnClickListener {
     };
 
     void setSearchOrbZ(float fraction) {
+        if (mGlassStyle) {
+            // MOD (evertube): glass discs carry no shadow — the orb stays flat
+            // on the surface, matching the card hover language.
+            ViewCompat.setZ(mSearchOrbView, 0f);
+            return;
+        }
         ViewCompat.setZ(mSearchOrbView, mUnfocusedZ + fraction * (mFocusedZ - mUnfocusedZ));
     }
 
@@ -361,9 +369,27 @@ public class SearchOrbView extends FrameLayout implements View.OnClickListener {
     }
 
     void setOrbViewColor(int color) {
+        if (mGlassStyle) {
+            // MOD (evertube): the host supplied a layered glass disc; the flat
+            // color pulse would erase it, so focus response is left to the
+            // disc swap and the built-in zoom.
+            return;
+        }
         if (mSearchOrbView.getBackground() instanceof GradientDrawable) {
             ((GradientDrawable) mSearchOrbView.getBackground()).setColor(color);
         }
+    }
+
+    /**
+     * MOD (evertube): glass style replaces the flat pulsing orb circle with a
+     * layered glass disc supplied by the host. Swap the drawable on focus to
+     * brighten the disc as the focus response.
+     */
+    public void setGlassOrbDrawable(Drawable drawable) {
+        mGlassStyle = true;
+        mSearchOrbView.setBackground(drawable);
+        // Kill the resting Z shadow too: the disc is the whole depth cue.
+        ViewCompat.setZ(mSearchOrbView, 0f);
     }
 
     @Override

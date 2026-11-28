@@ -220,7 +220,37 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         mGlobalDate.showTime(false);
         mGlobalDate.showDate(true);
 
+        applyGlassOrbs();
+
         updateButtonsVisibility();
+    }
+
+    /**
+     * Title-bar orbs (search, account/profile, language, exit-pip) become
+     * liquid glass droplets: the layered disc replaces leanback's flat
+     * pulsing circle, and focus brightens the disc.
+     */
+    private void applyGlassOrbs() {
+        try {
+            if (!MainUIData.instance(getContext()).getColorScheme().isGlass) {
+                return;
+            }
+        } catch (Exception e) {
+            return;
+        }
+
+        Drawable rest = ContextCompat.getDrawable(getContext(), R.drawable.glass_orb);
+        Drawable focused = ContextCompat.getDrawable(getContext(), R.drawable.glass_orb_focused);
+
+        SearchOrbView[] orbs = {mSearchOrbView, mAccountView, mLanguageView, mExitPip};
+        for (SearchOrbView orb : orbs) {
+            if (orb == null) {
+                continue;
+            }
+            orb.setGlassOrbDrawable(rest);
+            orb.setOnFocusChangeListener((v, hasFocus) ->
+                    orb.setGlassOrbDrawable(hasFocus ? focused : rest));
+        }
     }
 
     private void updateButtonsVisibility() {

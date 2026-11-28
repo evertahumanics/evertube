@@ -130,10 +130,12 @@ public class SearchBar extends RelativeLayout {
     boolean mAutoStartRecognition = false;
     private Drawable mBarBackground;
 
-    private final int mTextColor;
-    private final int mTextColorSpeechMode;
-    private final int mTextHintColor;
-    private final int mTextHintColorSpeechMode;
+    private int mTextColor;
+    private int mTextColorSpeechMode;
+    private int mTextHintColor;
+    private int mTextHintColorSpeechMode;
+    /** MOD (evertube): when the host replaces the bar background, alpha dimming is skipped. */
+    private boolean mHostBarBackground;
     private int mBackgroundAlpha;
     private int mBackgroundSpeechAlpha;
     private int mBarHeight;
@@ -764,7 +766,9 @@ public class SearchBar extends RelativeLayout {
 
     void updateUi(boolean hasFocus) {
         if (hasFocus) {
-            mBarBackground.setAlpha(mBackgroundSpeechAlpha);
+            if (mBarBackground != null && !mHostBarBackground) {
+                mBarBackground.setAlpha(mBackgroundSpeechAlpha);
+            }
             if (isVoiceMode()) {
                 mSearchTextEditor.setTextColor(mTextHintColorSpeechMode);
                 mSearchTextEditor.setHintTextColor(mTextHintColorSpeechMode);
@@ -773,12 +777,40 @@ public class SearchBar extends RelativeLayout {
                 mSearchTextEditor.setHintTextColor(mTextHintColorSpeechMode);
             }
         } else {
-            mBarBackground.setAlpha(mBackgroundAlpha);
+            if (mBarBackground != null && !mHostBarBackground) {
+                mBarBackground.setAlpha(mBackgroundAlpha);
+            }
             mSearchTextEditor.setTextColor(mTextColor);
             mSearchTextEditor.setHintTextColor(mTextHintColor);
         }
 
         updateHint();
+    }
+
+    /**
+     * MOD (evertube): let the host restyle the bar for its color scheme. The
+     * stored colors stay authoritative — every focus and speech-mode change
+     * re-applies them in {@link #updateUi(boolean)}.
+     */
+    public void setSearchBarColors(int textColor, int textColorSpeechMode,
+                                   int hintColor, int hintSpeechColor) {
+        mTextColor = textColor;
+        mTextColorSpeechMode = textColorSpeechMode;
+        mTextHintColor = hintColor;
+        mTextHintColorSpeechMode = hintSpeechColor;
+        updateUi(isFocused());
+    }
+
+    /**
+     * MOD (evertube): replace the built-in pill background. The host drawable
+     * keeps its own alpha (glass tiles carry their own states), so the leanback
+     * dimming pass is skipped.
+     */
+    public void setBarBackgroundDrawable(Drawable background) {
+        mBarBackground = background;
+        mHostBarBackground = background != null;
+        findViewById(R.id.lb_search_bar_items).setBackground(background);
+        updateUi(isFocused());
     }
 
     private boolean isVoiceMode() {

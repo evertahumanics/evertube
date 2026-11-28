@@ -40,7 +40,8 @@ public class SettingsCardPresenter extends Presenter {
         @SuppressLint("InflateParams")
         View container = LayoutInflater.from(context).inflate(R.layout.settings_card, null);
         if (glass) {
-            container.setBackground(ContextCompat.getDrawable(context, R.drawable.glass_tile));
+            // Rest is clean under the glass scheme: the sheet appears on hover.
+            container.setBackground(null);
         } else {
             container.setBackgroundColor(mDefaultBackgroundColor);
         }
@@ -61,8 +62,9 @@ public class SettingsCardPresenter extends Presenter {
 
         container.setOnFocusChangeListener((v, hasFocus) -> {
             if (glass) {
-                container.setBackground(ContextCompat.getDrawable(context, hasFocus
-                        ? R.drawable.glass_tile_focused : R.drawable.glass_tile));
+                container.setBackground(hasFocus
+                        ? ContextCompat.getDrawable(context, R.drawable.glass_card_hover)
+                        : null);
                 textView.setTextColor(ContextCompat.getColor(context, R.color.evertube_text_primary));
             } else {
                 int backgroundColor = hasFocus ? mSelectedBackgroundColor : mDefaultBackgroundColor;

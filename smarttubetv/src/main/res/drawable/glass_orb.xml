@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Liquid glass orb at rest — the card sheet language on a circle.
+
+     Circle geometry rule learned the hard way: NO gravity-positioned
+     rectangles (lines, glints) — the bounding-square corners fall outside
+     the curvature and render as floating debris. Everything is an oval
+     gradient layer:
+       1. the card slab ramp — light top, clear middle, dark base,
+       2. a soft white bloom pooling at the top (the lit edge),
+       3. violet and blue ambient reflections in opposite corners. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 1. The slab: same ramp as the card sheet -->
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:angle="270"
+                android:startColor="#40FFFFFF"
+                android:centerColor="#1FFFFFFF"
+                android:endColor="#40120B2E" />
+        </shape>
+    </item>
+
+    <!-- 2. White bloom pooling at the top: the lit edge of the glass -->
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:centerX="0.5"
+                android:centerY="0.1"
+                android:gradientRadius="70dp"
+                android:startColor="#4DFFFFFF"
+                android:centerColor="#14FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- 3a. Violet ambient, upper left -->
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:centerX="0.28"
+                android:centerY="0.3"
+                android:gradientRadius="55dp"
+                android:startColor="#338B5CF6"
+                android:centerColor="#0D8B5CF6"
+                android:endColor="#008B5CF6" />
+        </shape>
+    </item>
+
+    <!-- 3b. Blue ambient, lower right -->
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:centerX="0.74"
+                android:centerY="0.8"
+                android:gradientRadius="50dp"
+                android:startColor="#2660A5FA"
+                android:centerColor="#0A60A5FA"
+                android:endColor="#0060A5FA" />
+        </shape>
+    </item>
+
+    <!-- 4. Invisible oval: correct circular outline -->
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#00000000" />
+        </shape>
+    </item>
+</layer-list>

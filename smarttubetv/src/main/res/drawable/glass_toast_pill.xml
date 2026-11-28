@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Capsule glass for transient player notifications (skipped ad segment
+     message, the "Skipping ads" buffering caption). The shared glass sheet
+     recipe (glass_card_hover.xml) scaled down to a pill: slab ramp,
+     directional cast, corner ambients, polished top edge, base
+     refraction/seam pair. No corner glints: a capsule curves like a circle
+     at its ends, where gravity-positioned rectangles read as floating
+     debris. Border-less; every layer a static shape. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 1. The slab: strong top-light to dark-base ramp -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/evertube_pill_radius" />
+            <gradient
+                android:angle="270"
+                android:startColor="#52FFFFFF"
+                android:centerColor="#1FFFFFFF"
+                android:endColor="#730B0918" />
+        </shape>
+    </item>
+
+    <!-- 2. Directional light cast, lower-left towards upper-right -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/evertube_pill_radius" />
+            <gradient
+                android:angle="315"
+                android:startColor="#14FFFFFF"
+                android:centerColor="#08FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- 3a. Violet ambient reflection pooling at the upper left -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/evertube_pill_radius" />
+            <gradient
+                android:type="radial"
+                android:centerX="0.22"
+                android:centerY="0.16"
+                android:gradientRadius="130dp"
+                android:startColor="#458B5CF6"
+                android:centerColor="#148B5CF6"
+                android:endColor="#008B5CF6" />
+        </shape>
+    </item>
+
+    <!-- 3b. Blue ambient reflection pooling at the lower right -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/evertube_pill_radius" />
+            <gradient
+                android:type="radial"
+                android:centerX="0.78"
+                android:centerY="0.84"
+                android:gradientRadius="110dp"
+                android:startColor="#2E60A5FA"
+                android:centerColor="#1060A5FA"
+                android:endColor="#0060A5FA" />
+        </shape>
+    </item>
+
+    <!-- 4. The top edge catching ambient light: bright center, fading ends
+         (fades out before the capsule curvature starts) -->
+    <item
+        android:gravity="top"
+        android:left="22dp"
+        android:right="22dp"
+        android:height="2dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="2dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#00FFFFFF"
+                android:centerColor="#A6FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- 5a. The slab's base edge: light refracting through the glass -->
+    <item
+        android:gravity="bottom"
+        android:left="22dp"
+        android:right="22dp"
+        android:bottom="1dp"
+        android:height="2dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="2dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#00FFFFFF"
+                android:centerColor="#59FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- 5b. The dark seam under the slab: separates it from the video -->
+    <item
+        android:gravity="bottom"
+        android:left="22dp"
+        android:right="22dp"
+        android:height="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="1dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#000B0918"
+                android:centerColor="#730B0918"
+                android:endColor="#000B0918" />
+        </shape>
+    </item>
+</layer-list>

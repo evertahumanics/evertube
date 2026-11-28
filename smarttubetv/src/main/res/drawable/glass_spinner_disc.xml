@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Frosted glass puck under the loading spinner: a soft oval disc that
+     reads as a droplet of thick glass holding the rotating rings. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <gradient
+        android:type="radial"
+        android:centerX="0.5"
+        android:centerY="0.42"
+        android:gradientRadius="95dp"
+        android:startColor="#30FFFFFF"
+        android:centerColor="#14FFFFFF"
+        android:endColor="#26120B2E" />
+</shape>

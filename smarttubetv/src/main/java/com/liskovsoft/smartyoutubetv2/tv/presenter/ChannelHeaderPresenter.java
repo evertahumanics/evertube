@@ -31,6 +31,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.tv.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.glass.GlassSearchBar;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 import net.gotev.speech.GoogleVoiceTypingDisabledException;
@@ -100,6 +101,7 @@ public class ChannelHeaderPresenter extends RowPresenter {
         mIsKeyboardAutoShowEnabled = searchData.isKeyboardAutoShowEnabled();
         mIsKeyboardFixEnabled = searchData.isKeyboardFixEnabled();
         SearchBar searchBar = header.findViewById(R.id.lb_search_bar);
+        GlassSearchBar.apply(searchBar);
         SearchOrbView searchOrbView = searchBar.findViewById(R.id.lb_search_bar_search_orb);
         SpeechOrbView speechOrbView = searchBar.findViewById(R.id.lb_search_bar_speech_orb);
         SearchEditText searchTextEditor = searchBar.findViewById(R.id.lb_search_text_editor);

@@ -255,8 +255,16 @@
     <!-- ============================================================ -->
     <style name="App.Theme.Glass.Browse" parent="App.Theme.Leanback.Browse">
         <item name="android:windowBackground">@drawable/evertube_window_bg</item>
+        <!-- evertube: rows dock at the collapsed rail width; leanback writes
+             this same margin on every section swap, so the rail and leanback
+             agree by construction. -->
+        <item name="browseRowsMarginStart">@dimen/evertube_rail_rows_margin</item>
         <item name="brandColor">@color/evertube_surface</item>
         <item name="brandAccentColor">@color/evertube_accent</item>
+        <!-- Search orbs (mic, search, settings) pick up the scheme as well -->
+        <item name="defaultSearchColor">@color/evertube_glass_strong</item>
+        <item name="defaultSearchIconColor">@color/evertube_text_primary</item>
+        <item name="defaultSearchBrightColor">@color/evertube_accent</item>
         <!-- Let the ambient backdrop show through the rows -->
         <item name="shelfBackground">@android:color/transparent</item>
         <item name="cardDefaultBackground">@color/evertube_bg</item>
@@ -287,6 +295,26 @@
     <style name="App.Theme.Glass.GuidedStep" parent="App.Theme.Leanback.GuidedStep">
         <item name="android:windowBackground">@drawable/evertube_window_bg</item>
         <item name="shelfBackground">@android:color/transparent</item>
+        <!-- Float the step and its action list on the environment: no opaque
+             panel between the guided step and the window background. -->
+        <item name="guidedStepBackground">@android:color/transparent</item>
+        <item name="guidedActionsBackground">@android:color/transparent</item>
+        <item name="guidedActionsBackgroundDark">@android:color/transparent</item>
+        <item name="guidedActionsElevation">0dp</item>
+        <!-- Action items read as glass: clean at rest, hover lights the sheet. -->
+        <item name="guidedActionItemContainerStyle">@style/GlassGuidedActionItemContainer</item>
+        <item name="guidedActionItemTitleStyle">@style/GlassGuidedActionItemTitle</item>
+        <item name="guidedActionItemDescriptionStyle">@style/GlassGuidedActionItemDescription</item>
+        <item name="guidedActionsSelectorDrawable">@drawable/glass_card_hover</item>
+    </style>
+    <style name="GlassGuidedActionItemContainer" parent="Widget.Leanback.GuidedActionItemContainerStyle">
+        <item name="android:background">@android:color/transparent</item>
+    </style>
+    <style name="GlassGuidedActionItemTitle" parent="Widget.Leanback.GuidedActionItemTitleStyle">
+        <item name="android:textColor">@color/evertube_text_primary</item>
+    </style>
+    <style name="GlassGuidedActionItemDescription" parent="Widget.Leanback.GuidedActionItemDescriptionStyle">
+        <item name="android:textColor">@color/evertube_text_secondary</item>
     </style>
     <style name="ProgressBarHorizontal.Glass" parent="@android:style/Widget.ProgressBar.Horizontal">
         <item name="android:progressDrawable">@drawable/progress_bar_glass</item>

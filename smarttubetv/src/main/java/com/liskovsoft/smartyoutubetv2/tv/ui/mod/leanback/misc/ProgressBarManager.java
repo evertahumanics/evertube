@@ -10,8 +10,10 @@ import androidx.core.content.ContextCompat;
 import androidx.leanback.app.BrowseFragment;
 import androidx.leanback.app.VerticalGridFragment;
 
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.glass.GlassSpinnerDrawable;
 
 /**
  * Manager for showing/hiding progress bar widget. This class lets user specify an initial
@@ -62,6 +64,21 @@ public final class ProgressBarManager {
     };
 
     private static View createProgressBar(ViewGroup rootView, int position) {
+        // evertube: under the Liquid Glass scheme every spinner is the glass
+        // comet — the holo rings never appear.
+        if (MainUIData.instance(rootView.getContext()).getColorScheme().isGlass) {
+            float density = rootView.getResources().getDisplayMetrics().density;
+            View spinner = new View(rootView.getContext());
+            spinner.setBackground(new GlassSpinnerDrawable(48f, density));
+
+            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                    (int) (density * 48f), (int) (density * 48f));
+            params.gravity = position;
+            rootView.addView(spinner, params);
+
+            return spinner;
+        }
+
         ProgressBar progressBarView = new ProgressBar(
                 rootView.getContext(), null, android.R.attr.progressBarStyleLarge);
         progressBarView.setIndeterminate(true);

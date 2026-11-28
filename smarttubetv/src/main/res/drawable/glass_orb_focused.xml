@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Liquid glass orb, focused — same oval-only layers as glass_orb.xml,
+     brightened, with the violet pool surfacing (card hover language). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 1. The slab, brightened -->
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:angle="270"
+                android:startColor="#59FFFFFF"
+                android:centerColor="#2AFFFFFF"
+                android:endColor="#4D120B2E" />
+        </shape>
+    </item>
+
+    <!-- 2. White bloom pooling at the top, stronger -->
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:centerX="0.5"
+                android:centerY="0.1"
+                android:gradientRadius="70dp"
+                android:startColor="#80FFFFFF"
+                android:centerColor="#24FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- 3a. Violet ambient surfacing, upper left -->
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:centerX="0.28"
+                android:centerY="0.3"
+                android:gradientRadius="55dp"
+                android:startColor="#598B5CF6"
+                android:centerColor="#1E8B5CF6"
+                android:endColor="#008B5CF6" />
+        </shape>
+    </item>
+
+    <!-- 3b. Blue ambient, lower right -->
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:centerX="0.74"
+                android:centerY="0.8"
+                android:gradientRadius="50dp"
+                android:startColor="#3360A5FA"
+                android:centerColor="#1460A5FA"
+                android:endColor="#0060A5FA" />
+        </shape>
+    </item>
+
+    <!-- 4. Invisible oval: correct circular outline -->
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#00000000" />
+        </shape>
+    </item>
+</layer-list>

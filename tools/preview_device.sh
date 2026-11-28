@@ -44,7 +44,7 @@ echo "== installing =="
 "$ADB" install -r -g "$APK" 2>&1 | tail -2
 
 echo "== launching =="
-"$ADB" shell monkey -p org.smarttube.fdroid -c android.intent.category.LEANBACK_LAUNCHER 1 2>&1 | tail -2
+"$ADB" shell monkey -p com.everta.evertube -c android.intent.category.LEANBACK_LAUNCHER 1 2>&1 | tail -2
 sleep 12
 "$ADB" exec-out screencap -p > "$OUT/01-home.png"
 

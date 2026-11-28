@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- evertube background option: Dusk — deep violet with a magenta pool and a
+     warm amber trace at the far corner. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#160A2E"
+                android:centerColor="#220E38"
+                android:endColor="#0C0618" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.22"
+                android:centerY="0.14"
+                android:gradientRadius="640dp"
+                android:startColor="#3D8F4AC2"
+                android:endColor="#008F4AC2" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.85"
+                android:centerY="0.86"
+                android:gradientRadius="560dp"
+                android:startColor="#33A85A46"
+                android:endColor="#00A85A46" />
+        </shape>
+    </item>
+</layer-list>

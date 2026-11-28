@@ -9,7 +9,7 @@ set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ADB="$ROOT/.android-sdk/platform-tools/adb"
 APK="$ROOT/smarttubetv/build/outputs/apk/stfdroid/debug/evertube_fdroid_32.82_armeabi-v7a.apk"
-PKG="app.smarttube.fdroid"
+PKG="com.everta.evertube"
 TARGET="${1:-100.85.233.98:5555}"
 OUT="$ROOT/.preview"
 mkdir -p "$OUT"

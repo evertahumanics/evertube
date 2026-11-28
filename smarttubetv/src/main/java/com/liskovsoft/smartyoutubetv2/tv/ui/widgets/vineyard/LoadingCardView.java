@@ -34,7 +34,12 @@ public class LoadingCardView extends BaseCardView {
         setFocusable(false);
         setFocusableInTouchMode(false);
         setCardType(CARD_TYPE_MAIN_ONLY);
-        setBackgroundResource(R.color.primary_light);
+        if (com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData
+                .instance(getContext()).getColorScheme().isGlass) {
+            setBackgroundResource(R.drawable.glass_card_hover);
+        } else {
+            setBackgroundResource(R.color.primary_light);
+        }
 
         LayoutInflater inflater = LayoutInflater.from(getContext());
         inflater.inflate(R.layout.view_loading_card, this);

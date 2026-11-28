@@ -11,12 +11,10 @@ import com.liskovsoft.smartyoutubetv2.common.misc.GlobalKeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.misc.PlayerKeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.keyhandler.DoubleBackManager2;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.search.tags.SearchTagsActivity;
-import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.glass.AmbientBackdrop;
 
 /**
  * This parent class contains common methods that run in every activity such as search.
@@ -60,29 +58,10 @@ public abstract class LeanbackActivity extends MotherActivity {
         return mBackgroundManager;
     }
 
-    /**
-     * The animated backdrop must live on the decor view: inside the content
-     * it is painted over by the browse fragment, and as a window background
-     * drawable its invalidations never reach the screen.
-     */
-    private void attachAmbientBackground() {
-        if (!MainUIData.instance(this).getColorScheme().isGlass) {
-            return;
-        }
-        // Playback owns the screen with video. A field nobody can see would only
-        // cost frames during decode, so it is not attached there at all.
-        if (this instanceof PlaybackActivity) {
-            return;
-        }
-
-        AmbientBackdrop.attachTo(this);
-    }
-
     @Override
     protected void onStart() {
         super.onStart();
 
-        attachAmbientBackground();
         mBackgroundManager.onStart();
     }
 

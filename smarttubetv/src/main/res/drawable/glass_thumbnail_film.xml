@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rest-state glass film for video thumbnails: the premium sheet scaled
+     down to a skin over the image.
+
+       1. a faint top-lit translucent wash (the glass sitting on the photo),
+       2. a violet ambient hint at the upper left,
+       3. reflective edge lines top and bottom that fade before the corners,
+       4. two small corner glints.
+     No full rim, no shadow. On hover the film lifts off (the image pops free
+     and full brightness) while the big sheet takes over the whole card. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 1. The film: top-lit translucent wash over the image -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/evertube_card_corner_radius" />
+            <gradient
+                android:angle="270"
+                android:startColor="#26FFFFFF"
+                android:centerColor="#0AFFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- 2. Violet ambient hint at the upper left -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/evertube_card_corner_radius" />
+            <gradient
+                android:type="radial"
+                android:centerX="0.25"
+                android:centerY="0.2"
+                android:gradientRadius="200dp"
+                android:startColor="#1E8B5CF6"
+                android:centerColor="#0A8B5CF6"
+                android:endColor="#008B5CF6" />
+        </shape>
+    </item>
+
+    <!-- 3a. Top edge catching the light -->
+    <item
+        android:gravity="top"
+        android:left="10dp"
+        android:right="10dp"
+        android:height="1.5dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="2dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#00FFFFFF"
+                android:centerColor="#80FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- 3b. Bottom edge, quieter -->
+    <item
+        android:gravity="bottom"
+        android:left="10dp"
+        android:right="10dp"
+        android:height="1.5dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="2dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#00FFFFFF"
+                android:centerColor="#33FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- 4. Corner glints -->
+    <item
+        android:gravity="top|start"
+        android:width="24dp"
+        android:height="8dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.15"
+                android:centerY="0.2"
+                android:gradientRadius="24dp"
+                android:startColor="#59FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+    <item
+        android:gravity="top|end"
+        android:width="24dp"
+        android:height="8dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.85"
+                android:centerY="0.2"
+                android:gradientRadius="24dp"
+                android:startColor="#40D8B4FE"
+                android:endColor="#00D8B4FE" />
+        </shape>
+    </item>
+</layer-list>

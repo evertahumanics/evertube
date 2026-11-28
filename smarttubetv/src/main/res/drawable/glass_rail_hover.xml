@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rail entry, hovered/focused: the glass language at PILL proportions.
+     Same recipe as the video-card sheet (slab ramp, directional cast, two
+     ambient pools, top edge light, base refraction + seam) but with ambient
+     radii and line insets sized for a narrow pill, and every rounded layer
+     carrying the card corner radius so nothing pokes outside the border. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 1. The slab: strong top-light to dark-base ramp -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/evertube_card_corner_radius" />
+            <gradient
+                android:angle="270"
+                android:startColor="#4DFFFFFF"
+                android:centerColor="#1AFFFFFF"
+                android:endColor="#660B0918" />
+        </shape>
+    </item>
+
+    <!-- 2. Directional light cast, lower-left towards upper-right -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/evertube_card_corner_radius" />
+            <gradient
+                android:angle="315"
+                android:startColor="#14FFFFFF"
+                android:centerColor="#08FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- 3a. Violet ambient pool, upper left — sized for the pill -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/evertube_card_corner_radius" />
+            <gradient
+                android:type="radial"
+                android:centerX="0.2"
+                android:centerY="0.2"
+                android:gradientRadius="110dp"
+                android:startColor="#338B5CF6"
+                android:centerColor="#128B5CF6"
+                android:endColor="#008B5CF6" />
+        </shape>
+    </item>
+
+    <!-- 3b. Blue ambient pool, lower right — sized for the pill -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/evertube_card_corner_radius" />
+            <gradient
+                android:type="radial"
+                android:centerX="0.8"
+                android:centerY="0.8"
+                android:gradientRadius="100dp"
+                android:startColor="#2660A5FA"
+                android:centerColor="#1060A5FA"
+                android:endColor="#0060A5FA" />
+        </shape>
+    </item>
+
+    <!-- 4. The top edge catching light: thin line, inset past the corner arc -->
+    <item
+        android:gravity="top"
+        android:left="30dp"
+        android:right="30dp"
+        android:top="3dp"
+        android:height="2dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="1dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#00FFFFFF"
+                android:centerColor="#A6FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- 5. A subtle corner glint, pulled inside the corner arc -->
+    <item
+        android:gravity="top|start"
+        android:left="16dp"
+        android:top="4dp"
+        android:width="24dp"
+        android:height="8dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.15"
+                android:centerY="0.2"
+                android:gradientRadius="24dp"
+                android:startColor="#59FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- 6a. The slab's base refraction, inset past the corner arc -->
+    <item
+        android:gravity="bottom"
+        android:left="30dp"
+        android:right="30dp"
+        android:bottom="3dp"
+        android:height="2dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="1dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#00FFFFFF"
+                android:centerColor="#59FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- 6b. The dark seam under the slab -->
+    <item
+        android:gravity="bottom"
+        android:left="30dp"
+        android:right="30dp"
+        android:bottom="2dp"
+        android:height="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="1dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#000B0918"
+                android:centerColor="#590B0918"
+                android:endColor="#000B0918" />
+        </shape>
+    </item>
+</layer-list>

@@ -86,6 +86,10 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         cardView.setTitleLinesNum(isCardMultilineTitleEnabled ? 2 : 1);
         cardView.setContentLinesNum(isCardMultilineSubtitleEnabled ? 2 : 1);
+        cardView.setTitleTextSize(getTitleTextSize(context));
+        cardView.setChannelTextSize(getChannelTextSize(context));
+        cardView.setMetaTextSize(getMetaTextSize(context));
+        cardView.setInfoFieldHeightPx(getInfoFieldHeightPx(context));
         cardView.enableTextAutoScroll(isCardTextAutoScrollEnabled);
         cardView.setTextScrollSpeed(cardTextScrollSpeed);
         cardView.setFocusable(true);
@@ -107,6 +111,32 @@ public class VideoCardPresenter extends LongClickPresenter {
         return new ViewHolder(cardView);
     }
 
+
+    /**
+     * Title size in sp for this card flavor. 0 keeps the layout default
+     * (19sp); flavors like Shorts override with their own scale.
+     */
+    protected float getTitleTextSize(Context context) {
+        return 0f;
+    }
+
+    /** Channel line size in sp; 0 keeps the layout default (13sp). */
+    protected float getChannelTextSize(Context context) {
+        return 0f;
+    }
+
+    /** Meta line size in sp; 0 keeps the layout default (12sp). */
+    protected float getMetaTextSize(Context context) {
+        return 0f;
+    }
+
+    /**
+     * Caption area height in px; 0 keeps the layout default (104dp). Compact
+     * flavors size it to their text stack so the card ends at the meta line.
+     */
+    protected int getInfoFieldHeightPx(Context context) {
+        return 0;
+    }
 
     /**
      * "channel • 82M views • 1 month ago" -> "82M views • 1 month ago".
@@ -149,9 +179,11 @@ public class VideoCardPresenter extends LongClickPresenter {
         View infoField = view.findViewById(R.id.info_field);
         if (infoField != null) {
             if (glass) {
-                // Glass is limited to the thumbnail; the text block stays clean
-                // on the app background instead of sitting on a caption shelf.
+                // The caption lives inside the card's glass sheet; it only
+                // needs an inset so the text doesn't touch the card edge.
                 infoField.setBackground(null);
+                int captionPad = view.getResources().getDimensionPixelSize(R.dimen.lb_basic_card_info_padding);
+                infoField.setPadding(captionPad, captionPad, captionPad, captionPad);
             } else {
                 infoField.setBackgroundColor(backgroundColor);
             }

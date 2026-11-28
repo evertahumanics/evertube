@@ -3,6 +3,8 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Outline;
+import android.graphics.Path;
+import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Handler;
@@ -11,6 +13,7 @@ import android.util.AttributeSet;
 import android.widget.ImageView.ScaleType;
 import android.view.View;
 import android.view.ViewOutlineProvider;
+import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.core.content.ContextCompat;
 import androidx.leanback.widget.ImageCardView;
@@ -28,6 +31,8 @@ public class ComplexImageCardView extends ImageCardView {
     private Handler mHandler;
     private boolean mIsCardTextAutoScrollEnabled;
     private boolean mIsBadgeEnabled;
+    /** Glass scheme only: the hovered card becomes one full glass sheet. */
+    private boolean mHovered;
 
     public ComplexImageCardView(Context context) {
         super(context);
@@ -111,6 +116,43 @@ public class ComplexImageCardView extends ImageCardView {
         }
     }
 
+    /**
+     * Overrides the layout's title size, in sp. Card flavors call this with
+     * their own scale; 0 keeps the layout default.
+     */
+    public void setTitleTextSize(float sp) {
+        if (mCardTitle != null && sp > 0f) {
+            mCardTitle.setTextSize(sp);
+        }
+    }
+
+    /** Same contract as {@link #setTitleTextSize(float)}, for the channel line. */
+    public void setChannelTextSize(float sp) {
+        if (mCardChannel != null && sp > 0f) {
+            mCardChannel.setTextSize(sp);
+        }
+    }
+
+    /** Same contract as {@link #setTitleTextSize(float)}, for the meta line. */
+    public void setMetaTextSize(float sp) {
+        if (mCardMeta != null && sp > 0f) {
+            mCardMeta.setTextSize(sp);
+        }
+    }
+
+    /**
+     * Overrides the caption area height, in px, so compact flavors end the
+     * card right below their text. 0 keeps the layout default (104dp).
+     */
+    public void setInfoFieldHeightPx(int px) {
+        View infoField = findViewById(R.id.info_field);
+        if (infoField != null && px > 0) {
+            ViewGroup.LayoutParams lp = infoField.getLayoutParams();
+            lp.height = px;
+            infoField.setLayoutParams(lp);
+        }
+    }
+
     @Override
     public void setTitleText(CharSequence text) {
         // Route to the card's own title view; fall back while still constructing.
@@ -180,8 +222,9 @@ public class ComplexImageCardView extends ImageCardView {
     }
 
     /**
-     * Liquid glass belongs to the thumbnail only: the information area below it
-     * stays flat on the app background, so nothing is drawn behind the text.
+     * Hover is the card's glass state: at rest only the thumbnail carries the
+     * glass look, while the hovered card becomes one full glass sheet (image +
+     * caption) with a single shadow around its silhouette.
      */
     private void updateThumbnailDecor(boolean focused) {
         if (mComplexImageView == null || Build.VERSION.SDK_INT < 23) {
@@ -192,36 +235,54 @@ public class ComplexImageCardView extends ImageCardView {
             return;
         }
 
-        // Hovered card drops its rim so the enlarged thumbnail stands on its own.
+        mHovered = focused;
+
+        // Re-route the container background through the override: rest = clean,
+        // hover = the border-less glass sheet wrapping thumbnail and caption.
+        setBackground(null);
+        // The thumbnail outline switches between floating (uniform) and fused
+        // (top-rounded) with the hover state.
+        mComplexImageView.invalidateOutline();
+
+        // evertube: the thumbnail stays a plain image — the glass is only its
+        // 3D border ring + edge lights (glass_thumbnail_border), clipped to
+        // the rounded outline. Hover keeps the existing card-wide sheet.
         mComplexImageView.setForeground(focused ? null
-                : ContextCompat.getDrawable(getContext(), R.drawable.card_glass_edge));
+                : ContextCompat.getDrawable(getContext(), R.drawable.glass_thumbnail_border));
     }
 
 
-    /** Rounds and lifts the thumbnail so it reads as a floating glass surface. */
+    /**
+     * Rounds the thumbnail so it reads as part of the hovered card sheet: only
+     * the top corners are rounded while hovered, where the image forms the
+     * card's top edge; the bottom corners fuse into the caption. At rest — and
+     * under other schemes — the thumbnail is a floating, fully rounded tile.
+     */
     private void applyRoundedThumbnail(boolean enabled) {
         if (mComplexImageView == null) {
             return;
         }
 
+        final boolean glass = isGlassScheme();
         final float radius = getResources().getDimension(R.dimen.evertube_card_corner_radius);
 
         mComplexImageView.setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View view, Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);
+                if (!glass || !mHovered) {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);
+                    return;
+                }
+
+                Path path = new Path();
+                path.addRoundRect(
+                        new RectF(0, 0, view.getWidth(), view.getHeight()),
+                        new float[]{radius, radius, radius, radius, 0f, 0f, 0f, 0f},
+                        Path.Direction.CW);
+                outline.setConvexPath(path);
             }
         });
         mComplexImageView.setClipToOutline(enabled);
-
-        if (enabled) {
-            // Elevation needs a clipped, non-translucent parent chain to render.
-            setClipChildren(false);
-            setClipToPadding(false);
-            mComplexImageView.setElevation(getResources().getDisplayMetrics().density * 10f);
-        } else {
-            mComplexImageView.setElevation(0f);
-        }
     }
 
 
@@ -235,18 +296,27 @@ public class ComplexImageCardView extends ImageCardView {
     }
 
     /**
-     * Guarantee that nothing paints a surface under the glass cards: presenters,
-     * styles and leanback itself may all try to set a background, and any one of
-     * them produces a panel behind the title block.
+     * Guarantee a single surface behind the hovered glass card: presenters,
+     * styles and leanback itself may all try to set a background, and any one
+     * of them produces a panel behind the title block. Hovered cards land on
+     * the border-less glass sheet; resting cards stay clean.
      */
     @Override
     public void setBackground(Drawable background) {
-        super.setBackground(isGlassScheme() ? null : background);
+        super.setBackground(isGlassScheme() && mHovered ? glassCardDrawable() : background);
     }
 
     @Override
     public void setBackgroundColor(int color) {
-        super.setBackgroundColor(isGlassScheme() ? Color.TRANSPARENT : color);
+        if (isGlassScheme()) {
+            super.setBackground(mHovered ? glassCardDrawable() : null);
+        } else {
+            super.setBackgroundColor(color);
+        }
+    }
+
+    private Drawable glassCardDrawable() {
+        return ContextCompat.getDrawable(getContext(), R.drawable.glass_card_hover);
     }
 
     @Override

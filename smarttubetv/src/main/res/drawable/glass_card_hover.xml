@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Premium 3D reflective glass sheet (hover state of cards, tiles, chips and
+     guided actions).
+
+     A thick glass panel, read in layers from the bottom up:
+       1. a translucent slab with a strong light-to-dark ramp — bright top,
+          clear middle, heavy base (glass thickness),
+       2. a diagonal directional light cast across the surface,
+       3. violet and blue ambient reflections pooling in opposite corners,
+       4. a bright highlight along the top edge plus corner glints — polished
+          glass catching ambient light, never a uniform rim,
+       5. the slab's base edge: a bright refraction line sitting on a dark
+          seam, which is what sells the thickness in 3D.
+     Every layer is a static shape, so the framework rasterizes the sheet once
+     and compositing costs nothing per frame on low-end TV GPUs. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 1. The slab: strong top-light to dark-base ramp -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/evertube_card_corner_radius" />
+            <gradient
+                android:angle="270"
+                android:startColor="#4DFFFFFF"
+                android:centerColor="#1AFFFFFF"
+                android:endColor="#660B0918" />
+        </shape>
+    </item>
+
+    <!-- 2. Directional light cast, lower-left towards upper-right -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/evertube_card_corner_radius" />
+            <gradient
+                android:angle="315"
+                android:startColor="#14FFFFFF"
+                android:centerColor="#08FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- 3a. Violet ambient reflection pooling at the upper left -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/evertube_card_corner_radius" />
+            <gradient
+                android:type="radial"
+                android:centerX="0.22"
+                android:centerY="0.16"
+                android:gradientRadius="280dp"
+                android:startColor="#4D8B5CF6"
+                android:centerColor="#148B5CF6"
+                android:endColor="#008B5CF6" />
+        </shape>
+    </item>
+
+    <!-- 3b. Blue ambient reflection pooling at the lower right -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/evertube_card_corner_radius" />
+            <gradient
+                android:type="radial"
+                android:centerX="0.78"
+                android:centerY="0.82"
+                android:gradientRadius="240dp"
+                android:startColor="#2B60A5FA"
+                android:centerColor="#1060A5FA"
+                android:endColor="#0060A5FA" />
+        </shape>
+    </item>
+
+    <!-- 4. The top edge catching ambient light: bright center, fading ends -->
+    <item
+        android:gravity="top"
+        android:left="14dp"
+        android:right="14dp"
+        android:height="2dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="2dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#00FFFFFF"
+                android:centerColor="#B3FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- 5. Corner glints: pools of light where the edge curves -->
+    <item
+        android:gravity="top|start"
+        android:width="36dp"
+        android:height="12dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.15"
+                android:centerY="0.2"
+                android:gradientRadius="30dp"
+                android:startColor="#80FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+    <item
+        android:gravity="top|end"
+        android:width="36dp"
+        android:height="12dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.85"
+                android:centerY="0.2"
+                android:gradientRadius="30dp"
+                android:startColor="#5CD8B4FE"
+                android:endColor="#00D8B4FE" />
+        </shape>
+    </item>
+
+    <!-- 6a. The slab's base edge: light refracting through the glass -->
+    <item
+        android:gravity="bottom"
+        android:left="14dp"
+        android:right="14dp"
+        android:bottom="1dp"
+        android:height="2dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="2dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#00FFFFFF"
+                android:centerColor="#66FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+    <!-- 6b. The dark seam under the slab: separates it from the background -->
+    <item
+        android:gravity="bottom"
+        android:left="14dp"
+        android:right="14dp"
+        android:height="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="1dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#000B0918"
+                android:centerColor="#730B0918"
+                android:endColor="#000B0918" />
+        </shape>
+    </item>
+</layer-list>

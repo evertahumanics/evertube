@@ -47,15 +47,22 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
         mDefaultIcon = new ColorDrawable(ContextCompat.getColor(viewGroup.getContext(), R.color.lb_grey));
 
         View view = inflater.inflate(R.layout.icon_header_item, null);
-        view.setAlpha(mUnselectedAlpha); // Initialize icons to be at half-opacity.
+        if (MainUIData.instance(viewGroup.getContext()).getColorScheme().isGlass) {
+            // Glass pills are already subtle; leanback's half-alpha dimming
+            // would turn them into a murky smudge that reads as a shadow.
+            view.setAlpha(1f);
+        } else {
+            view.setAlpha(mUnselectedAlpha); // Initialize icons to be at half-opacity.
+        }
         applyGlassRail(view);
 
         return new ViewHolder(view);
     }
 
     /**
-     * evertube: the sidebar gets floating frosted pills instead of a flat highlight,
-     * so the focused section reads as a piece of glass on the rail.
+     * evertube: section titles ("Recommended", rail entries, …) sit on glass
+     * cards: a quiet frosted pill at rest, brighter glass when focused or the
+     * open section — the same language as the card hover.
      */
     private void applyGlassRail(View view) {
         Context context = view.getContext();
@@ -68,7 +75,8 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
                 ContextCompat.getDrawable(context, R.drawable.glass_header_focus));
         rail.addState(new int[]{android.R.attr.state_selected},
                 ContextCompat.getDrawable(context, R.drawable.glass_header_selected));
-        rail.addState(new int[]{}, null);
+        rail.addState(new int[]{},
+                ContextCompat.getDrawable(context, R.drawable.glass_pill));
         view.setBackground(rail);
     }
 
@@ -116,6 +124,10 @@ public class IconHeaderItemPresenter extends RowHeaderPresenter {
     // mUnselectAlpha, and also assumes the xml inflation will return a RowHeaderView.
     @Override
     protected void onSelectLevelChanged(RowHeaderPresenter.ViewHolder holder) {
+        if (MainUIData.instance(holder.view.getContext()).getColorScheme().isGlass) {
+            holder.view.setAlpha(1f);
+            return;
+        }
         holder.view.setAlpha(mUnselectedAlpha + holder.getSelectLevel() *
                 (1.0f - mUnselectedAlpha));
     }

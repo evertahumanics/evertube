@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- evertube self-update manifest. Points at THIS fork's releases — never at
+     the upstream yuliskov urls, whose versionCode would offer the original
+     SmartTube apk as an "update".
+     The manifest json (see AppVersionChecker) lists versionName keys with a
+     versionCode and a downloadUrlList per abi; publish it alongside the apks
+     in a GitHub release tagged "latest" of evertahumanics/evertube. -->
+<resources>
+    <string-array name="update_urls">
+        <item>https://github.com/evertahumanics/evertube/releases/download/latest/evertube_fdroid.json</item>
+    </string-array>
+</resources>
