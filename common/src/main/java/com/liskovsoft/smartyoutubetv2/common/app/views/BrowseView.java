@@ -7,6 +7,12 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 
 public interface BrowseView {
+
+    /**
+     * evertube: the background image preference changed — re-apply it live.
+     */
+    default void updateBackgroundImage() {
+    }
     void addSection(int index, BrowseSection section);
     void removeSection(BrowseSection category);
     void removeAllSections();

@@ -95,6 +95,12 @@
     <string name="scale_ui">UI scale</string>
     <string name="color_scheme">Color scheme</string>
     <string name="color_scheme_default">Default</string>
+    <string name="background_image">Background image</string>
+    <string name="background_aurora">Aurora (default)</string>
+    <string name="background_deep_space">Deep Space</string>
+    <string name="background_emerald">Emerald</string>
+    <string name="background_dusk">Dusk</string>
+    <string name="background_graphite">Graphite</string>
     <string name="color_scheme_red_grey">Red-grey</string>
     <string name="color_scheme_red">Red</string>
     <string name="color_scheme_dark_grey">Dark Grey</string>
@@ -198,6 +204,7 @@
     <string name="confirm_segment_skip">Skip segment \"%s\"\?</string>
     <string name="cancel_segment_skip">Cancel segment skip</string>
     <string name="msg_skipping_segment">Skipping segment \"%s\"…</string>
+    <string name="skipping_ads">Skipping ads</string>
     <string name="content_block_notification_type">Notification type</string>
     <string name="content_block_notify_none">Without notification</string>
     <string name="content_block_notify_toast">Toast</string>

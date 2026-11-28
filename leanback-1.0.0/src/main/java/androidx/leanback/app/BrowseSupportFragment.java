@@ -724,6 +724,8 @@ public class BrowseSupportFragment extends BaseSupportFragment {
     boolean mShowingHeaders = true;
     boolean mCanShowHeaders = true;
     private int mContainerListMarginStart;
+    // MOD evertube
+    private boolean mHeadersAlwaysShown;
     private int mContainerListAlignTop;
     private boolean mMainFragmentScaleEnabled = true;
     OnItemViewSelectedListener mExternalOnItemViewSelectedListener;
@@ -1036,6 +1038,11 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         if (getFragmentManager().isDestroyed()) {
             return;
         }
+        // MOD evertube: the own glass rail replaces the visible headers while
+        // they stay enabled as the section engine — never slide them.
+        if (mHeadersAlwaysShown && !withHeaders) {
+            return;
+        }
         if (!isHeadersDataReady()) {
             return;
         }
@@ -1068,6 +1075,14 @@ public class BrowseSupportFragment extends BaseSupportFragment {
                 }
             }
         });
+    }
+
+    /**
+     * MOD evertube: when true, the headers never hide and no headers transition
+     * ever runs; the host renders its own rail instead.
+     */
+    public void setHeadersAlwaysShown(boolean alwaysShown) {
+        mHeadersAlwaysShown = alwaysShown;
     }
 
     boolean isVerticalScrolling() {
@@ -1156,7 +1171,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
             }
             if (!mCanShowHeaders || isInHeadersTransition()) return;
             int childId = child.getId();
-            if (childId == R.id.browse_container_dock && mShowingHeaders) {
+            if (childId == R.id.browse_container_dock && mShowingHeaders && !mHeadersAlwaysShown) {
                 startHeadersTransitionInternal(false);
             } else if (childId == R.id.browse_headers_dock && !mShowingHeaders) {
                 startHeadersTransitionInternal(true);

@@ -192,6 +192,7 @@
     <string name="confirm_segment_skip">Lewati segmen \"%s\"\?</string>
     <string name="cancel_segment_skip">Batal lewati segmen</string>
     <string name="msg_skipping_segment">Melewati segmen \"%s\"…</string>
+    <string name="skipping_ads">Melewatkan iklan</string>
     <string name="content_block_notification_type">Jenis pemberitahuan</string>
     <string name="content_block_notify_none">Tanpa pemberitahuan</string>
     <string name="content_block_notify_toast">Pop Up</string>

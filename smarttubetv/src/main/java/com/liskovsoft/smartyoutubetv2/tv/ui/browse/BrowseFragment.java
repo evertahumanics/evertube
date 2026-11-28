@@ -1,18 +1,26 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse;
 
+import android.content.Context;
+import android.content.res.Resources;
+import android.content.res.TypedArray;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.view.Gravity;
+import android.view.Choreographer;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.leanback.app.BrowseSupportFragment;
+import androidx.leanback.widget.BrowseFrameLayout;
 import androidx.leanback.app.HeadersSupportFragment;
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.HeaderItem;
@@ -22,6 +30,7 @@ import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.PresenterSelector;
 import androidx.leanback.widget.TitleHelper;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -37,7 +46,10 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.IconHeaderItemPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.dialog.ErrorDialogFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.headers.ExtendedHeadersSupportFragment;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
+import com.liskovsoft.smartyoutubetv2.tv.util.EvertubeBackground;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.glass.EvertubeRailView;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -56,6 +68,20 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     private boolean mIsFragmentCreated;
     private boolean mFocusOnContent;
     private CrashRestorer mCrashRestorer;
+
+    // evertube: own glass navigation rail — collapsed (icon over label) is the
+    // resting look; only the pointer sweeps it open. Leanback's headers stay
+    // disabled in this scheme, so nothing fights the rail over margins.
+    private static final int RAIL_ANIM_MS = 220;
+    private EvertubeRailView mRail;
+    private View mScaleFrame;
+    private Choreographer.FrameCallback mSweepFrame;
+    private int mSweepGeneration;
+    private int mRailExpandedWidth;
+    private int mRailCollapsedWidth;
+    private int mRailShift;
+    private int mRowsCollapsedMargin;
+    private boolean mRailReady;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -95,6 +121,8 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         View root = super.onCreateView(inflater, container, savedInstanceState);
 
         mProgressBarManager.setRootView((ViewGroup) root);
+        setupRail(root);
+        applyBackground(root);
 
         return root;
     }
@@ -102,6 +130,12 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     @Override
     public void onActivityCreated(Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
+
+        // Re-apply after leanback finished its setup: the headers child
+        // fragment view exists by now, the rows margin needs our value again.
+        setupRail(getView());
+        hideGhostHeaders();
+        applyRailSweep(false, false);
 
         setupEventListeners();
 
@@ -188,6 +222,12 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         setHeadersState(HEADERS_ENABLED);
         setHeadersTransitionOnBackEnabled(true);
 
+        // evertube: with the glass scheme the own rail is the visible sidebar;
+        // freeze leanback's headers engine in the shown state.
+        if (isGlassScheme()) {
+            setHeadersAlwaysShown(true);
+        }
+
         int brandColorRes = Helpers.getThemeAttr(getContext(), R.attr.brandColor);
         int brandAccentColorRes = Helpers.getThemeAttr(getContext(), R.attr.brandAccentColor);
 
@@ -236,11 +276,22 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     }
 
     private int getSelectedHeaderId() {
-        if (getSelectedPosition() >= mSectionRowAdapter.size()) {
+        int position = getSelectedPosition();
+
+        // Nothing is selected yet while the first rows are being built (position is
+        // -1 and the adapter may still be empty); indexing then threw
+        // ArrayIndexOutOfBoundsException and killed the browse screen on startup.
+        if (position < 0 || position >= mSectionRowAdapter.size()) {
             return -1;
         }
 
-        return (int) ((PageRow) mSectionRowAdapter.get(getSelectedPosition())).getHeaderItem().getId();
+        Object row = mSectionRowAdapter.get(position);
+
+        if (!(row instanceof PageRow)) {
+            return -1;
+        }
+
+        return (int) ((PageRow) row).getHeaderItem().getId();
     }
     
     public void updateErrorIfEmpty(ErrorFragmentData data) {
@@ -288,6 +339,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         mSections.put(section.getId(), section);
         createHeader(index, section);
+        syncRailSections();
     }
 
     @Override
@@ -298,12 +350,14 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
         mSections.remove(section.getId());
         removeHeader(section);
+        syncRailSections();
     }
 
     @Override
     public void removeAllSections() {
         mSections.clear();
         mSectionRowAdapter.clear();
+        syncRailSections();
     }
 
     @Override
@@ -337,7 +391,14 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
 
             // Need select again if current header is removed previously (can't check for it right now)
             // Fallback to the last section if index above size
-            setSelectedPosition(index < mSectionRowAdapter.size() ? index : mSectionRowAdapter.size() - 1, false);
+            int clamped = index < mSectionRowAdapter.size() ? index : mSectionRowAdapter.size() - 1;
+            Log.d(TAG, "selectSection: " + clamped + " focusOnContent=" + focusOnContent);
+            setSelectedPosition(clamped, false);
+
+            // evertube: keep the own rail highlight on the selected section.
+            if (mRailReady && clamped >= 0 && clamped < mSectionRowAdapter.size()) {
+                mRail.setSelectedSection(((SectionHeaderItem) ((PageRow) mSectionRowAdapter.get(clamped)).getHeaderItem()).getId());
+            }
         }
     }
 
@@ -470,6 +531,278 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         }
 
         mIsFragmentCreated = false;
+    }
+
+    private boolean isGlassScheme() {
+        Context context = getContext();
+        return context != null && MainUIData.instance(context).getColorScheme().isGlass;
+    }
+
+    /** evertube: paints the user-picked background image over the theme's one
+     * (glass scheme only — other schemes keep their own solid colors). */
+    private void applyBackground(View root) {
+        if (root == null || !isGlassScheme()) {
+            return;
+        }
+
+        Drawable background = EvertubeBackground.resolve(
+                getContext(), MainUIData.instance(getContext()).getBackgroundImage());
+
+        if (background != null) {
+            root.setBackground(background);
+        }
+    }
+
+    @Override
+    public void updateBackgroundImage() {
+        if (getView() != null) {
+            applyBackground(getView());
+        }
+    }
+
+    /**
+     * evertube: builds the own glass navigation rail and plants it left of the
+     * rows. Collapsed (icon over label) is the resting look; only the pointer
+     * sweeps it open (icon beside label) and the rows dock follows in
+     * lock-step. Section selection is driven through
+     * {@link #selectSection(int, boolean)}.
+     */
+    private void setupRail(View root) {
+        if (mRailReady) {
+            return;
+        }
+
+        Context context = getContext();
+
+        if (context == null || root == null || !isGlassScheme()) {
+            return;
+        }
+
+        mScaleFrame = root.findViewById(R.id.scale_frame);
+        View browseFrame = root.findViewById(R.id.browse_frame);
+
+        if (mScaleFrame == null || browseFrame == null) {
+            return;
+        }
+
+        Resources res = context.getResources();
+        mRailExpandedWidth = res.getDimensionPixelSize(R.dimen.lb_browse_headers_width);
+        mRailCollapsedWidth = res.getDimensionPixelSize(R.dimen.evertube_rail_collapsed_width);
+
+        // The glass theme pins the rows dock at the collapsed margin, and
+        // leanback keeps writing exactly that value on every section swap. The
+        // expanded "push" is therefore done with a translation — a property
+        // leanback never touches — so nobody ever fights over the layout.
+        TypedArray ta = context.obtainStyledAttributes(R.styleable.LeanbackTheme);
+        mRowsCollapsedMargin = (int) ta.getDimension(
+                R.styleable.LeanbackTheme_browseRowsMarginStart,
+                res.getDimensionPixelSize(R.dimen.lb_browse_rows_margin_start));
+        ta.recycle();
+        mRailShift = mRailExpandedWidth - mRailCollapsedWidth;
+
+        mRail = new EvertubeRailView(context);
+        mRail.setListener(new EvertubeRailView.Listener() {
+            @Override
+            public void onSectionFocused(int adapterIndex, long sectionId) {
+                // Highlight only — the content switches on activation (OK/click).
+                Log.d(TAG, "Rail: focused section idx=" + adapterIndex + " id=" + sectionId);
+            }
+
+            @Override
+            public void onSectionActivated(int adapterIndex, long sectionId) {
+                Log.d(TAG, "Rail: activated section idx=" + adapterIndex + " id=" + sectionId);
+                selectSection(adapterIndex, true);
+            }
+
+            @Override
+            public void onBackRequested() {
+                Log.d(TAG, "Rail: back requested");
+                focusOnContent();
+            }
+
+            @Override
+            public void onHoverStateChanged(boolean expanded) {
+                Log.d(TAG, "Rail: hover expanded=" + expanded);
+                applyRailSweep(expanded, true);
+            }
+        });
+
+        // Keep the entries clear of the title dock (search/account orbs).
+        mRail.setPaddingRelative(0, res.getDimensionPixelSize(R.dimen.evertube_rail_padding_top), 0, 0);
+        FrameLayout.LayoutParams railParams = new FrameLayout.LayoutParams(
+                mRailCollapsedWidth, FrameLayout.LayoutParams.MATCH_PARENT);
+        railParams.gravity = Gravity.START;
+        mRail.setLayoutParams(railParams);
+        ((ViewGroup) browseFrame).addView(mRail);
+
+        // evertube: leanback's headers drive the section machinery (the app is
+        // built around PageRow + enabled headers), so they stay enabled but are
+        // rendered invisible — the own rail is the visible surface.
+        hideGhostHeaders();
+
+        // Park the rows dock at the collapsed margin once; leanback keeps
+        // writing the same value, so the margin is never contended.
+        setRowsMargin(mRowsCollapsedMargin);
+
+        // evertube: leanback's focus search pins LEFT on the rows while its
+        // (now invisible) headers are "shown", and routes DOWN from the title
+        // into the ghost grid — neither can ever render. Let the default
+        // search handle those two moves so they reach the own rail instead.
+        BrowseFrameLayout browseFrameLayout = (BrowseFrameLayout) root.findViewById(R.id.browse_frame);
+        final BrowseFrameLayout.OnFocusSearchListener leanbackSearch =
+                browseFrameLayout.getOnFocusSearchListener();
+        browseFrameLayout.setOnFocusSearchListener((focused, direction) -> {
+            View titleView = getTitleView();
+
+            if (direction == View.FOCUS_LEFT && (mRail == null || !mRail.hasFocusInside())) {
+                // Stepping into the rail always lands on the CURRENT section's
+                // entry — never on whichever pill happens to be nearest.
+                if (mSectionRowAdapter.size() > 0 && getSelectedPosition() >= 0) {
+                    View current = mRail.getPillFor(getSelectedHeaderId());
+                    if (current != null) {
+                        return current;
+                    }
+                }
+                return null; // default search (nothing selected yet)
+            }
+
+            if (direction == View.FOCUS_DOWN && titleView != null && titleView.hasFocus()) {
+                return null; // default search → rail / rows, not the ghost
+            }
+
+            // Leanback's own listener pins DOWN/UP while its headers are
+            // "shown" (always, here) — bypass it so focus walks the pills.
+            if (mRail != null && mRail.hasFocusInside()
+                    && (direction == View.FOCUS_DOWN || direction == View.FOCUS_UP)) {
+                return null;
+            }
+
+            return leanbackSearch != null ? leanbackSearch.onFocusSearch(focused, direction) : null;
+        });
+
+        mRailReady = true;
+        applyRailSweep(false, false);
+        syncRailSections();
+    }
+
+    private void hideGhostHeaders() {
+        // INVISIBLE keeps the section machinery alive (selection updates are
+        // programmatic) while pulling the whole ghost subtree out of painting
+        // and out of the focus search — the own rail is the only focusable
+        // surface on the left.
+        View dock = getView() != null ? getView().findViewById(R.id.browse_headers_dock) : null;
+        if (dock != null) {
+            dock.setAlpha(0f);
+            dock.setVisibility(View.INVISIBLE);
+            dock.setClickable(false);
+        }
+
+        HeadersSupportFragment headersFragment = getHeadersSupportFragment();
+        if (headersFragment != null && headersFragment.getView() != null) {
+            headersFragment.getView().setVisibility(View.INVISIBLE);
+        }
+    }
+
+    private void applyRailSweep(boolean expanded, boolean animate) {
+        if (!mRailReady || mRail == null || mScaleFrame == null) {
+            return;
+        }
+
+        int targetWidth = expanded ? mRailExpandedWidth : mRailCollapsedWidth;
+        float targetShift = expanded ? mRailShift : 0f;
+
+        // Supersede any running sweep (generation bump invalidates its frames).
+        mSweepGeneration++;
+        if (mSweepFrame != null) {
+            Choreographer.getInstance().removeFrameCallback(mSweepFrame);
+            mSweepFrame = null;
+        }
+
+        int fromWidth = mRail.getLayoutParams().width;
+        float fromShift = mScaleFrame.getTranslationX();
+
+        if (!animate || (fromWidth == targetWidth && fromShift == targetShift)) {
+            setRailWidth(targetWidth);
+            mScaleFrame.setTranslationX(targetShift);
+            return;
+        }
+
+        // Drive the sweep manually per frame — a ValueAnimator here would be
+        // skipped entirely on devices with animation scale 0.
+        final int gen = mSweepGeneration;
+        final int startWidth = fromWidth;
+        final float startShift = fromShift;
+        final long startTime = SystemClock.uptimeMillis();
+        final Choreographer choreographer = Choreographer.getInstance();
+
+        mSweepFrame = frame -> {
+            if (gen != mSweepGeneration) {
+                return; // superseded by a newer sweep
+            }
+
+            float fraction = Math.min(1f,
+                    (SystemClock.uptimeMillis() - startTime) / (float) RAIL_ANIM_MS);
+            fraction = 1f - (1f - fraction) * (1f - fraction); // ease-out
+
+            setRailWidth(Math.round(startWidth + (targetWidth - startWidth) * fraction));
+            mScaleFrame.setTranslationX(startShift + (targetShift - startShift) * fraction);
+
+            if (fraction < 1f) {
+                choreographer.postFrameCallback(mSweepFrame);
+            } else {
+                mSweepFrame = null;
+            }
+        };
+
+        choreographer.postFrameCallback(mSweepFrame);
+    }
+
+    private void setRailWidth(int width) {
+        if (mRail == null || mRail.getLayoutParams().width == width) {
+            return;
+        }
+
+        mRail.getLayoutParams().width = width;
+        mRail.setLayoutParams(mRail.getLayoutParams());
+    }
+
+    private void setRowsMargin(int marginStart) {
+        if (mScaleFrame == null) {
+            return;
+        }
+
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) mScaleFrame.getLayoutParams();
+
+        if (lp.getMarginStart() == marginStart) {
+            return;
+        }
+
+        lp.setMarginStart(marginStart);
+        mScaleFrame.setLayoutParams(lp);
+    }
+
+    /** Feeds the rail with the current sections and syncs the highlight. */
+    private void syncRailSections() {
+        if (!mRailReady || mRail == null) {
+            return;
+        }
+
+        mRail.clearEntries();
+
+        for (int i = 0; i < mSectionRowAdapter.size(); i++) {
+            Object row = mSectionRowAdapter.get(i);
+
+            if (row instanceof PageRow) {
+                SectionHeaderItem header = (SectionHeaderItem) ((PageRow) row).getHeaderItem();
+                mRail.addEntry(i, header.getId(), header.getName(), header.getResId(), header.getIconUrl());
+            }
+        }
+
+        // getSelectedHeaderId() indexes the adapter, so both the adapter and
+        // the selection must be live before consulting it.
+        if (mSectionRowAdapter.size() > 0 && getSelectedPosition() >= 0) {
+            mRail.setSelectedSection(getSelectedHeaderId());
+        }
     }
 
     /**

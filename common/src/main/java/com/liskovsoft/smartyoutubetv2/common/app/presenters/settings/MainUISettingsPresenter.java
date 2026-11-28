@@ -50,6 +50,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
 
         appendTopButtonsCategory(settingsPresenter);
         appendColorScheme(settingsPresenter);
+        appendBackgroundImage(settingsPresenter);
         if (Build.VERSION.SDK_INT > 19) {
             appendCardTextScrollSpeed(settingsPresenter);
         }
@@ -108,6 +109,32 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         }
 
         return styleOptions;
+    }
+
+    private void appendBackgroundImage(AppDialogPresenter settingsPresenter) {
+        // The glass scheme renders the user-picked background; other schemes
+        // use their own solid colors, so the category only shows for glass.
+        if (!mMainUIData.getColorScheme().isGlass) {
+            return;
+        }
+
+        List<OptionItem> options = new ArrayList<>();
+
+        for (int[] pair : new int[][] {
+                {R.string.background_aurora, MainUIData.BACKGROUND_DEFAULT},
+                {R.string.background_deep_space, MainUIData.BACKGROUND_DEEP_SPACE},
+                {R.string.background_emerald, MainUIData.BACKGROUND_EMERALD},
+                {R.string.background_dusk, MainUIData.BACKGROUND_DUSK},
+                {R.string.background_graphite, MainUIData.BACKGROUND_GRAPHITE}}) {
+            options.add(UiOptionItem.from(getContext().getString(pair[0]),
+                    optionItem -> {
+                        mMainUIData.setBackgroundImage(pair[1]);
+                        BrowsePresenter.instance(getContext()).updateBackgroundImage();
+                    },
+                    mMainUIData.getBackgroundImage() == pair[1]));
+        }
+
+        settingsPresenter.appendRadioCategory(getContext().getString(R.string.background_image), options);
     }
 
     private void appendCardPreviews(AppDialogPresenter settingsPresenter) {

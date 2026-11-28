@@ -369,6 +369,12 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
     }
 
+    public void updateBackgroundImage() {
+        if (getView() != null) {
+            getView().updateBackgroundImage();
+        }
+    }
+
     public void updatePlaylistsStyle() {
         int playlistsStyle = getMainUIData().getPlaylistsStyle();
 

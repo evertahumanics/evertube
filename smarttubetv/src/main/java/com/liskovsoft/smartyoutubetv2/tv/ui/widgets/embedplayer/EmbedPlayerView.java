@@ -193,7 +193,17 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
 
     @Override
     public void showProgressBar(boolean show) {
-        
+
+    }
+
+    @Override
+    public void showSkippingAds(boolean show) {
+        // No buffering spinner here, so nothing to caption
+    }
+
+    @Override
+    public void showSkipMessage(String message) {
+        // Not needed: the embed player has no skip feedback surfaces
     }
 
     @Override

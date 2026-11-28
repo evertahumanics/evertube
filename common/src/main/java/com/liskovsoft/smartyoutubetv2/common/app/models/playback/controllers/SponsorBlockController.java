@@ -89,6 +89,7 @@ public class SponsorBlockController extends BasePlayerController {
         mSkipExclude = false;
         if (getPlayer() != null) {
             getPlayer().setSeekBarSegments(null); // reset colors
+            getPlayer().showSkippingAds(false); // the skip feedback shouldn't leak into the next video
         }
     }
 
@@ -271,8 +272,15 @@ public class SponsorBlockController extends BasePlayerController {
             return;
         }
 
-        MessageHelpers.showMessage(getContext(),
-                String.format("%s: %s", getContext().getString(R.string.content_block_provider), getContext().getString(R.string.msg_skipping_segment, category)));
+        String message = getContext().getString(R.string.msg_skipping_segment, category);
+
+        if (getPlayer() != null) {
+            getPlayer().showSkipMessage(message);
+        } else {
+            MessageHelpers.showMessage(getContext(),
+                    String.format("%s: %s", getContext().getString(R.string.content_block_provider), message));
+        }
+
         setPositionMs(skipPosMs);
         closeTransparentDialog();
     }
@@ -339,6 +347,10 @@ public class SponsorBlockController extends BasePlayerController {
      */
     private void setPositionMs(long positionMs) {
         long durationMs = getPlayer().getDurationMs();
+
+        // A far seek can stall the player for a while. If it happens, the loading spinner
+        // gets a caption explaining that this is an ad skip (see the view implementation).
+        getPlayer().showSkippingAds(true);
 
         // Sponsor block fix. Position may exceed real media length.
         getPlayer().setPositionMs(Math.min(positionMs, durationMs));

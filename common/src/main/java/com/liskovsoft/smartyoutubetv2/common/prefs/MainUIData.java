@@ -118,6 +118,14 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private final Runnable mPersistStateInt = this::persistStateInt;
     private boolean mIsUnlocalizedTitlesEnabled;
     private long mUiTweaks;
+    // evertube: user-picked background image for the glass scheme
+    private int mBackgroundImage = BACKGROUND_DEFAULT;
+
+    public static final int BACKGROUND_DEFAULT = 0;      // Aurora (theme)
+    public static final int BACKGROUND_DEEP_SPACE = 1;
+    public static final int BACKGROUND_EMERALD = 2;
+    public static final int BACKGROUND_DUSK = 3;
+    public static final int BACKGROUND_GRAPHITE = 4;
 
     private MainUIData(Context context) {
         mContext = context;
@@ -211,6 +219,15 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
 
     public void setColorScheme(ColorScheme scheme) {
         mColorSchemeIndex = mColorSchemes.indexOf(scheme);
+        persistState();
+    }
+
+    public int getBackgroundImage() {
+        return mBackgroundImage;
+    }
+
+    public void setBackgroundImage(int backgroundImage) {
+        mBackgroundImage = backgroundImage;
         persistState();
     }
 
@@ -460,6 +477,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mCardPreviewType = Helpers.parseInt(split, 21, CARD_PREVIEW_DISABLED);
         mIsUnlocalizedTitlesEnabled = Helpers.parseBoolean(split, 22, false);
         mUiTweaks = Helpers.parseLong(split, 23, UI_TWEAK_DEFAULT);
+        mBackgroundImage = Helpers.parseInt(split, 24, BACKGROUND_DEFAULT);
 
         int idx = -1;
         for (Long menuItem : MENU_ITEM_DEFAULT_ORDER) {
@@ -507,7 +525,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
                 mIsUploadsOldLookEnabled, mIsUploadsAutoLoadEnabled, mCardTextScrollSpeed, mMenuItems, mTopButtons,
                 null, mThumbQuality, mIsCardMultilineSubtitleEnabled, Helpers.mergeList(mMenuItemsOrdered),
                 mIsChannelsFilterEnabled, mIsChannelSearchBarEnabled, mIsPinnedChannelRowsEnabled, mCardPreviewType,
-                mIsUnlocalizedTitlesEnabled, mUiTweaks));
+                mIsUnlocalizedTitlesEnabled, mUiTweaks, mBackgroundImage));
     }
 
     public static class ColorScheme {

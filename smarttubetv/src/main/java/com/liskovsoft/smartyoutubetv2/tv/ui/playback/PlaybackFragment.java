@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.playback;
 
+import android.graphics.drawable.Drawable;
 import android.media.session.PlaybackState;
 import android.os.Build.VERSION;
 import android.os.Bundle;
@@ -7,12 +8,18 @@ import android.support.v4.media.MediaMetadataCompat;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
 import android.text.TextUtils;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewStub;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -65,6 +72,7 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.versions.selector.Restore
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
@@ -75,7 +83,7 @@ import com.liskovsoft.smartyoutubetv2.tv.presenter.base.OnItemLongPressedListene
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.UriBackgroundManager;
-import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.glass.GlassSpinnerDrawable;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.glass.GlassThumbnailBackdrop;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.SeekModePlaybackFragment;
@@ -102,6 +110,24 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private static final String TAG = PlaybackFragment.class.getSimpleName();
     private GlassThumbnailBackdrop mLoadingBackdrop;
     private long mLoadingBackdropShownMs;
+    /** Set when a video arrives before the view does; flushed in onViewCreated. */
+    private Video mPendingLoadingVideo;
+    /** How long a skip keeps labeling the buffering spinner after it happened. */
+    private static final long SKIP_AD_FEEDBACK_TIMEOUT_MS = 10_000;
+    /** How long the glass skip notification stays readable on screen. */
+    private static final long SKIP_MESSAGE_TIMEOUT_MS = 2_500;
+    /** Buffering spinner wrapped with the optional "Skipping ads" caption. */
+    private LinearLayout mSpinnerBox;
+    private TextView mSkipAdLabel;
+    /** Glass pill notification for skipped ad segments. */
+    private TextView mSkipAdToast;
+    private String mPendingSkipAdMessage;
+    private boolean mIsSkipAdFeedbackArmed;
+    private final Runnable mSkipAdFeedbackTimeout = () -> showSkippingAds(false);
+    /** Skip events arrive from background threads; the caption itself lives on the UI thread. */
+    private final Runnable mUpdateSkipAdLabel = this::updateSkipAdLabel;
+    private final Runnable mSkipAdToastTimeout = this::hideSkipAdToast;
+    private final Runnable mShowSkipAdToast = this::showSkipAdToast;
     private static final String SELECTED_VIDEO_ID = "SelectedVideoId";
     private static final int UPDATE_DELAY_MS = 100;
     private static final int SUGGESTIONS_START_INDEX = 1;
@@ -160,6 +186,14 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     public void onViewCreated(View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         setupLoadingBackdrop(view);
+
+        // A video that arrived before the view was ready skipped its loading
+        // backdrop entirely — show it now.
+        if (mPendingLoadingVideo != null) {
+            Video pending = mPendingLoadingVideo;
+            mPendingLoadingVideo = null;
+            showLoadingBackdrop(pending);
+        }
     }
 
     @Override
@@ -179,7 +213,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         // We should use internal progress manager because it's used in many places like Exo engine etc.
         // ProgressBar.setRootView already called at this moment.
-        ProgressBarManager.setup(getProgressBarManager(), (ViewGroup) root);
+        setupBufferingSpinner((ViewGroup) root);
+        setupSkipAdToast((ViewGroup) root);
 
         return root;
     }
@@ -883,22 +918,136 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mLoadingBackdrop = backdrop;
     }
 
+    /**
+     * The buffering spinner the progress manager toggles, wrapped with an optional
+     * "Skipping ads" caption (see {@link #showSkippingAds}).
+     */
+    private void setupBufferingSpinner(ViewGroup root) {
+        SpinnerBox spinnerBox = new SpinnerBox(getContext());
+        spinnerBox.setOrientation(LinearLayout.VERTICAL);
+
+        // Liquid glass comet instead of the holo rings: the same spinner the
+        // loading backdrop uses, so buffering never shows two different styles.
+        View spinner = new View(getContext());
+        float density = getResources().getDisplayMetrics().density;
+        spinner.setBackground(new GlassSpinnerDrawable(56f, density));
+        LinearLayout.LayoutParams spinnerParams = new LinearLayout.LayoutParams(
+                (int) (density * 56f), (int) (density * 56f));
+        spinnerParams.gravity = Gravity.CENTER_HORIZONTAL;
+        spinnerBox.addView(spinner, spinnerParams);
+
+        TextView skipAdLabel = new TextView(getContext());
+        skipAdLabel.setText(R.string.skipping_ads);
+        skipAdLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        skipAdLabel.setTextColor(ContextCompat.getColor(getContext(), R.color.evertube_text_primary));
+        // The shared glass capsule carries legibility over any video
+        skipAdLabel.setBackgroundResource(R.drawable.glass_toast_pill);
+        int labelPadH = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 18, getResources().getDisplayMetrics());
+        int labelPadV = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 9, getResources().getDisplayMetrics());
+        skipAdLabel.setPadding(labelPadH, labelPadV, labelPadH, labelPadV);
+        skipAdLabel.setVisibility(View.GONE);
+        LinearLayout.LayoutParams skipAdLabelParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        skipAdLabelParams.gravity = Gravity.CENTER_HORIZONTAL;
+        skipAdLabelParams.topMargin = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 14, getResources().getDisplayMetrics());
+        spinnerBox.addView(skipAdLabel, skipAdLabelParams);
+        mSkipAdLabel = skipAdLabel;
+
+        // The caption is GONE by default, so the box collapses to the spinner only:
+        // it stays centered exactly like the bare spinner used to be.
+        FrameLayout.LayoutParams spinnerBoxParams = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        root.addView(spinnerBox, spinnerBoxParams);
+        mSpinnerBox = spinnerBox;
+
+        // The progress manager only toggles this view's visibility
+        getProgressBarManager().setProgressBarView(spinnerBox);
+    }
+
+    /** Glass capsule notification for skipped ad segments, floating over the video. */
+    private void setupSkipAdToast(ViewGroup root) {
+        TextView toast = new TextView(getContext());
+        toast.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        toast.setTextColor(ContextCompat.getColor(getContext(), R.color.evertube_text_primary));
+        toast.setBackgroundResource(R.drawable.glass_toast_pill);
+        int padH = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 22, getResources().getDisplayMetrics());
+        int padV = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 11, getResources().getDisplayMetrics());
+        toast.setPadding(padH, padV, padH, padV);
+        toast.setVisibility(View.GONE);
+
+        FrameLayout.LayoutParams toastParams = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        toastParams.bottomMargin = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 150, getResources().getDisplayMetrics());
+        root.addView(toast, toastParams);
+        mSkipAdToast = toast;
+    }
+
+    /** Listens to the buffering spinner being shown or hidden by the progress manager. */
+    private class SpinnerBox extends LinearLayout {
+        public SpinnerBox(android.content.Context context) {
+            super(context);
+        }
+
+        @Override
+        protected void onVisibilityChanged(View changedView, int visibility) {
+            super.onVisibilityChanged(changedView, visibility);
+            updateSkipAdLabel();
+        }
+    }
+
+    private void updateSkipAdLabel() {
+        if (mSkipAdLabel == null || mSpinnerBox == null) {
+            return;
+        }
+
+        boolean spinnerShown = mSpinnerBox.getVisibility() == View.VISIBLE;
+        mSkipAdLabel.setVisibility(mIsSkipAdFeedbackArmed && spinnerShown ? View.VISIBLE : View.GONE);
+    }
+
     private void showLoadingBackdrop(Video video) {
-        if (mLoadingBackdrop == null || video == null) {
+        if (video == null) {
+            return;
+        }
+
+        if (mLoadingBackdrop == null) {
+            // The presenter can route a video here before the fragment view
+            // exists; remember it so the backdrop shows the moment it can.
+            mPendingLoadingVideo = video;
             return;
         }
 
         GlassThumbnailBackdrop backdrop = mLoadingBackdrop;
 
-        String url = video.cardImageUrl != null ? video.cardImageUrl : video.bgImageUrl;
-        if (url == null) {
-            backdrop.clear();
-            backdrop.setVisibility(View.GONE);
-            return;
-        }
+        // The thumbnail chain for the blur: a clean 720p source first (no
+        // letterbox bars), then the grid's own url, then lower variants.
+        String gridUrl = ClickbaitRemover.updateThumbnail(
+                video, MainUIData.instance(getContext()).getThumbQuality());
+        String hq720Url = video.videoId != null
+                ? "https://i.ytimg.com/vi/" + video.videoId + "/hq720.jpg"
+                : null;
+        String hqDefaultUrl = video.videoId != null
+                ? "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg"
+                : null;
+        Log.d(TAG, "Loading backdrop urls: " + hq720Url + " | " + gridUrl
+                + " | " + video.bgImageUrl + " | " + hqDefaultUrl);
 
-        backdrop.setImageUrl(url);
+        // A missing thumbnail is not a reason to skip the loading state: the
+        // dark base and the spinner carry it until the player takes over.
+        backdrop.setImageUrls(hq720Url, gridUrl, video.bgImageUrl, hqDefaultUrl);
         backdrop.setVisibility(View.VISIBLE);
+        // Old Views don't propagate visibility to a background drawable; make
+        // sure the comet's animator is running before the backdrop shows.
+        Drawable backdropBg = backdrop.getBackground();
+        if (backdropBg != null) {
+            backdropBg.setVisible(true, true);
+        }
         mLoadingBackdropShownMs = System.currentTimeMillis();
 
         Utils.postDelayed(mHideLoadingBackdrop, 200);
@@ -912,13 +1061,20 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
                 return;
             }
 
-            boolean playing = mExoPlayerController != null && mExoPlayerController.getPositionMs() > 250;
+            // Resumed videos report their saved position before the first
+            // frame — require an actually playing state, or a short opener
+            // would dismiss the backdrop before its blur could fade in.
+            boolean playing = mExoPlayerController != null && mExoPlayerController.isPlaying()
+                    && mExoPlayerController.getPositionMs() > 250;
             boolean failed = mExoPlayerController == null;
             // Hold the glass field briefly so it reads as a designed state instead
             // of a one-frame flash on fast connections.
             boolean heldLongEnough = System.currentTimeMillis() - mLoadingBackdropShownMs > 900;
+            // A stream that never opens (stalled client, dead network) must not
+            // stick the blur on screen forever.
+            boolean timedOut = System.currentTimeMillis() - mLoadingBackdropShownMs > 30_000;
 
-            if ((playing && heldLongEnough) || failed) {
+            if ((playing && heldLongEnough) || failed || timedOut) {
                 backdrop.fadeOut();
                 return;
             }
@@ -1001,6 +1157,14 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             return;
         }
 
+        // The loading backdrop's glass comet is the spinner while it's up:
+        // a second one from the manager would just stack on top of it.
+        if (mLoadingBackdrop != null && mLoadingBackdrop.getVisibility() == View.VISIBLE) {
+            if (show) {
+                return;
+            }
+        }
+
         // Fix interrupted progress (by suggestions, etc). The video player can handle these states correctly.
         if (mExoPlayerController.isLoading() || mExoPlayerController.isBuffering()) {
             return;
@@ -1011,6 +1175,62 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         } else {
             getProgressBarManager().hide();
         }
+    }
+
+    /**
+     * A skipped ad segment is replaced by a far seek that can stall the player.
+     * If that happens, the buffering spinner gets a "Skipping ads" caption,
+     * so the pause doesn't look like a random hang. The caption stays hidden
+     * if the seek completes without buffering.
+     */
+    @Override
+    public void showSkippingAds(boolean show) {
+        // Skip watch runs on a background scheduler: only touch views from the UI thread,
+        // otherwise the throw (swallowed by the Rx error logger) silently aborts the skip seek.
+        mIsSkipAdFeedbackArmed = show;
+        Utils.removeCallbacks(mSkipAdFeedbackTimeout);
+        if (show) {
+            Utils.postDelayed(mSkipAdFeedbackTimeout, SKIP_AD_FEEDBACK_TIMEOUT_MS);
+        }
+        Utils.postDelayed(mUpdateSkipAdLabel, 0);
+    }
+
+    /**
+     * Replaces the system toast for ad-block notices with the glass capsule,
+     * matching the Liquid Glass language of the player.
+     */
+    @Override
+    public void showSkipMessage(String message) {
+        mPendingSkipAdMessage = message;
+        Utils.removeCallbacks(mSkipAdToastTimeout);
+        Utils.post(mShowSkipAdToast);
+    }
+
+    private void showSkipAdToast() {
+        if (mSkipAdToast == null) {
+            return;
+        }
+
+        mSkipAdToast.setText(mPendingSkipAdMessage);
+        mSkipAdToast.animate().cancel(); // also drops a pending fade-out end action
+        mSkipAdToast.setVisibility(View.VISIBLE);
+        mSkipAdToast.setAlpha(1f);
+        Utils.postDelayed(mSkipAdToastTimeout, SKIP_MESSAGE_TIMEOUT_MS);
+    }
+
+    private void hideSkipAdToast() {
+        if (mSkipAdToast == null) {
+            return;
+        }
+
+        mSkipAdToast.animate()
+                .alpha(0f)
+                .setDuration(200)
+                .withEndAction(() -> {
+                    if (mSkipAdToast != null) {
+                        mSkipAdToast.setVisibility(View.GONE);
+                    }
+                });
     }
 
     @Override
