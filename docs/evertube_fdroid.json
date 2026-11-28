@@ -1,0 +1,8 @@
+{
+  "32.83": {
+    "versionCode": 2473,
+    "downloadUrlList_arm64-v8a": ["https://github.com/evertahumanics/evertube/releases/download/latest/evertube_fdroid_32.83_arm64-v8a.apk"],
+    "downloadUrlList_armeabi-v7a": ["https://github.com/evertahumanics/evertube/releases/download/latest/evertube_fdroid_32.83_armeabi-v7a.apk"],
+    "downloadUrlList": ["https://github.com/evertahumanics/evertube/releases/download/latest/evertube_fdroid_32.83_universal.apk"]
+  }
+}

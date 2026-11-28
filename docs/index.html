@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evertube — Liquid Glass media client for Android TV</title>
+<meta name="description" content="evertube: a free, open-source media client for Android TVs and TV boxes. A SmartTube fork redesigned with a premium Liquid Glass interface.">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #EDE7FF;
+    background: #060A16;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 64px 20px;
+  }
+  /* aurora backdrop */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1;
+    background:
+      radial-gradient(600px 400px at 18% 12%, rgba(139,92,246,.35), transparent 70%),
+      radial-gradient(500px 380px at 82% 20%, rgba(96,165,250,.22), transparent 70%),
+      radial-gradient(700px 500px at 60% 95%, rgba(42,35,80,.8), transparent 75%),
+      #060A16;
+  }
+  .card {
+    max-width: 720px; width: 100%; text-align: center;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 28px;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    padding: 48px 40px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  }
+  .card img { width: 120px; height: 120px; border-radius: 28px; }
+  h1 { font-size: 44px; letter-spacing: 1px; margin: 18px 0 8px; }
+  .tagline { color: #A78BFA; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; }
+  p.desc { margin: 20px auto 26px; line-height: 1.6; color: #C9C2E8; max-width: 540px; }
+  .btn {
+    display: inline-block; padding: 14px 34px; border-radius: 999px;
+    background: linear-gradient(135deg, #8B5CF6, #60A5FA);
+    color: white; font-weight: 600; font-size: 16px; text-decoration: none;
+    box-shadow: 0 8px 30px rgba(139,92,246,.4);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(139,92,246,.55); }
+  .btn.ghost {
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.18);
+    box-shadow: none; margin-left: 10px;
+  }
+  ul.features { list-style: none; margin: 30px auto 0; text-align: left; max-width: 460px; }
+  ul.features li { padding: 7px 0 7px 26px; position: relative; color: #C9C2E8; line-height: 1.5; }
+  ul.features li::before { content: "◆"; position: absolute; left: 0; color: #8B5CF6; font-size: 12px; top: 12px; }
+  .meta { margin-top: 28px; color: #6F6A8F; font-size: 13px; }
+  .meta a { color: #A78BFA; text-decoration: none; }
+  footer { margin-top: 40px; color: #6F6A8F; font-size: 13px; }
+  footer a { color: #A78BFA; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img src="evertube_icon.png" alt="evertube">
+    <h1>evertube</h1>
+    <div class="tagline">Liquid Glass for Android TV</div>
+    <p class="desc">
+      A free, open-source media client for Android TVs and TV boxes —
+      a SmartTube fork redesigned with a premium frosted-glass interface.
+      Sharp thumbnails behind real blur, glass cards that light up as you
+      navigate, and updates delivered straight to your TV.
+    </p>
+    <a class="btn" href="https://github.com/evertahumanics/evertube/releases/latest">Install latest</a>
+    <a class="btn ghost" href="https://github.com/evertahumanics/evertube">Source</a>
+    <ul class="features">
+      <li>Frosted-glass cards and buttons that brighten on focus</li>
+      <li>Thumbnail + spinner loading screen while a stream opens</li>
+      <li>Self-updating: new versions appear right on your TV</li>
+      <li>SponsorBlock, 8K / 60fps / HDR, live chat — no Google services</li>
+      <li>Works on Android 5.0+ TV boxes, sticks and smart TVs</li>
+    </ul>
+    <div class="meta">Package <code>com.everta.evertube</code> · <a href="evertube_fdroid.json">update manifest</a></div>
+  </div>
+  <footer>
+    Based on <a href="https://github.com/yuliskov/SmartTube">SmartTube</a> (MIT) ·
+    maintained by <a href="https://github.com/evertahumanics">evertahumanics</a>
+  </footer>
+</body>
+</html>

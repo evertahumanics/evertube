@@ -47,7 +47,20 @@ cd evertube
 
 ## Updating releases
 
-The updater reads `evertube_fdroid.json` from the release tagged `latest`:
+The updater reads its manifest from GitHub Pages (this repo's `/docs` folder, published automatically on every push to `master`):
+
+```
+https://evertahumanics.github.io/evertube/evertube_fdroid.json
+```
+
+To ship a new version:
+
+1. Bump `versionCode` / `versionName` in `smarttubetv/build.gradle`
+2. Build the release APKs (`./gradlew assembleStfdroidRelease`)
+3. Attach them to the release tagged `latest` (edit it — don't delete it)
+4. Update `docs/evertube_fdroid.json` with the new version block, commit, push
+
+Every installed app picks it up the next time it opens — the popup appears by itself.
 
 ```json
 {
@@ -60,7 +73,7 @@ The updater reads `evertube_fdroid.json` from the release tagged `latest`:
 }
 ```
 
-`versionCode` must be higher than the installed one (`2472` = v32.82). Attach the APKs and this manifest to the release, and every installed app will pick it up.
+`versionCode` must be higher than the installed one (`2472` = v32.82).
 
 ## Credits & license
 
