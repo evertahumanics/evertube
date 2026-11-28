@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evertube — license generator</title>
+<meta name="robots" content="noindex">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #EDE7FF;
+    background: #060A16;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 40px 16px;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1;
+    background:
+      radial-gradient(600px 400px at 18% 12%, rgba(139,92,246,.35), transparent 70%),
+      radial-gradient(500px 380px at 82% 20%, rgba(96,165,250,.22), transparent 70%),
+      #060A16;
+  }
+  .card {
+    max-width: 620px; width: 100%;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 24px;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    padding: 36px 32px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  }
+  h1 { font-size: 24px; margin-bottom: 6px; }
+  p.sub { color: #A78BFA; font-size: 13px; margin-bottom: 24px; line-height: 1.5; }
+  label { display: block; font-size: 13px; color: #C9C2E8; margin: 16px 0 6px; }
+  input, textarea {
+    width: 100%; background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.16); border-radius: 10px;
+    color: #EDE7FF; padding: 12px 14px; font-size: 15px;
+    font-family: inherit; outline: none;
+  }
+  input:focus, textarea:focus { border-color: #8B5CF6; }
+  textarea { font-family: ui-monospace, monospace; font-size: 13px; min-height: 110px; resize: vertical; }
+  .btn {
+    margin-top: 18px; width: 100%; padding: 13px; border: none; border-radius: 999px;
+    background: linear-gradient(135deg, #8B5CF6, #60A5FA);
+    color: white; font-weight: 600; font-size: 15px; cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(139,92,246,.5); }
+  .result { margin-top: 22px; display: none; }
+  .result .row { margin-bottom: 16px; }
+  .result .label { font-size: 12px; color: #A78BFA; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+  .code-box {
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
+    border-radius: 10px; padding: 14px; font-family: ui-monospace, monospace;
+    font-size: 20px; letter-spacing: 3px; text-align: center; color: white;
+    word-break: break-all; user-select: all;
+  }
+  .copy {
+    margin-top: 8px; padding: 6px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2);
+    background: transparent; color: #C9C2E8; font-size: 12px; cursor: pointer;
+  }
+  .copy:hover { background: rgba(255,255,255,.08); }
+  .note { font-size: 12px; color: #6F6A8F; margin-top: 6px; line-height: 1.5; }
+  a.back { color: #A78BFA; font-size: 13px; text-decoration: none; display: inline-block; margin-bottom: 18px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <a class="back" href="index.html">← evertube</a>
+    <h1>License generator</h1>
+    <p class="sub">
+      Turn a TV's device ID into a license code + the manifest entry.
+      The code alone does nothing: the entry below must be added to
+      <code>licenses.json</code> and pushed by the repo owner before the
+      device can activate.
+    </p>
+
+    <label for="deviceId">Device ID (from the TV's license screen)</label>
+    <input id="deviceId" placeholder="e.g. b3a1f2c47d9e8f01" autocomplete="off" spellcheck="false">
+    <button class="btn" id="generate">Generate license</button>
+
+    <div class="result" id="result">
+      <div class="row">
+        <div class="label">License code — give this to the TV owner</div>
+        <div class="code-box" id="codeBox">—</div>
+        <button class="copy" id="copyCode">Copy code</button>
+      </div>
+      <div class="row">
+        <div class="label">Manifest entry — owner adds this to docs/licenses.json</div>
+        <textarea id="entryBox" readonly spellcheck="false"></textarea>
+        <button class="copy" id="copyEntry">Copy entry</button>
+      </div>
+    </div>
+    <div class="note">
+      Codes are random; the binding lives in the manifest entry (code hash + device
+      hash), so a code can never activate a different TV.
+    </div>
+  </div>
+
+<script>
+const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no I, O, 0, 1
+
+function makeCode() {
+  const bytes = new Uint8Array(20);
+  crypto.getRandomValues(bytes);
+  const raw = Array.from(bytes, b => ALPHABET[b % ALPHABET.length]).join("");
+  return raw.match(/.{4}/g).join("-");
+}
+
+// Must match the app's canonicalization: trim, upper-case, no dashes/spaces.
+function canonical(code) {
+  return code.replace(/-/g, "").replace(/ /g, "").trim().toUpperCase();
+}
+
+async function sha256Hex(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function copyText(text, button) {
+  navigator.clipboard.writeText(text).then(() => {
+    const old = button.textContent;
+    button.textContent = "Copied ✓";
+    setTimeout(() => { button.textContent = old; }, 1200);
+  });
+}
+
+document.getElementById("generate").addEventListener("click", async () => {
+  const deviceId = document.getElementById("deviceId").value.trim();
+  if (!deviceId) {
+    alert("Enter the device ID first");
+    return;
+  }
+
+  const code = makeCode();
+  const codeHash = await sha256Hex(canonical(code));
+  const deviceHash = await sha256Hex(deviceId);
+
+  const entry = JSON.stringify([{ c: codeHash, d: deviceHash }], null, 2);
+
+  document.getElementById("codeBox").textContent = code;
+  document.getElementById("entryBox").value = entry;
+  document.getElementById("result").style.display = "block";
+});
+
+document.getElementById("copyCode").addEventListener("click", () => {
+  copyText(document.getElementById("codeBox").textContent, document.getElementById("copyCode"));
+});
+document.getElementById("copyEntry").addEventListener("click", () => {
+  copyText(document.getElementById("entryBox").value, document.getElementById("copyEntry"));
+});
+</script>
+</body>
+</html>

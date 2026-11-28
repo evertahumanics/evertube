@@ -771,4 +771,16 @@
         <item quantity="one">%s second</item>
         <item quantity="other">%s seconds</item>
     </plurals>
+
+    <!-- License gate -->
+    <string name="license_title">evertube — Activation</string>
+    <string name="license_device_id">Your device ID (send this to get a license):</string>
+    <string name="license_copy_id">Copy device ID</string>
+    <string name="license_copied">Device ID copied</string>
+    <string name="license_enter_code">Enter your license code:</string>
+    <string name="license_code_hint">XXXX-XXXX-XXXX-XXXX-XXXX</string>
+    <string name="license_activate">Activate</string>
+    <string name="license_validating">Validating license…</string>
+    <string name="license_activated">License activated. Enjoy!</string>
+    <string name="license_required">License activation is required to use this app</string>
 </resources>

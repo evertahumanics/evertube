@@ -762,4 +762,16 @@
     <plurals name="seconds">
         <item quantity="other">%s detik</item>
     </plurals>
+
+    <!-- License gate -->
+    <string name="license_title">evertube — Aktivasi</string>
+    <string name="license_device_id">ID perangkat kamu (kirim ini untuk mendapatkan lisensi):</string>
+    <string name="license_copy_id">Salin ID perangkat</string>
+    <string name="license_copied">ID perangkat tersalin</string>
+    <string name="license_enter_code">Masukkan kode lisensi:</string>
+    <string name="license_code_hint">XXXX-XXXX-XXXX-XXXX-XXXX</string>
+    <string name="license_activate">Aktivasi</string>
+    <string name="license_validating">Memvalidasi lisensi…</string>
+    <string name="license_activated">Lisensi teraktivasi. Selamat menikmati!</string>
+    <string name="license_required">Aktivasi lisensi diperlukan untuk menggunakan app ini</string>
 </resources>

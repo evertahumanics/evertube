@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.GDriveBackupWorker;
+import com.liskovsoft.smartyoutubetv2.common.misc.LicenseManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.LocalDriveBackupWorker;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.StreamReminderService;
@@ -109,7 +110,10 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         Utils.postDelayed(mCheckForUpdates, APP_INIT_DELAY_MS);
         Utils.updateRemoteControlService(getContext());
 
-        checkMasterPassword(() -> applyNewIntent(getView().getNewIntent()));
+        checkLicense(() -> checkMasterPassword(() -> {
+            applyNewIntent(getView().getNewIntent());
+            getView().finishView(); // critical part, fix black screen on app exit
+        }));
 
         showAccountSelectionIfNeeded(); // should be placed after Intent chain
         checkAccountPassword();
@@ -360,6 +364,34 @@ public class SplashPresenter extends BasePresenter<SplashView> {
                     },
                     () -> getView().finishView() // critical part, fix black screen on app exit
             );
+        }
+    }
+
+    /**
+     * License gate: without a valid (device-bound) license the app opens the
+     * activation screen instead of the browse section. Also arms the launch
+     * revocation check, so a removed license locks the app again.
+     */
+    private void checkLicense(Runnable onSuccess) {
+        LicenseManager licenseManager = LicenseManager.instance(getContext());
+
+        Runnable unlockAndContinue = () -> {
+            onSuccess.run();
+            // Revocation check runs in the background after the app is up.
+            licenseManager.verifyOnLaunch(() -> {
+                MessageHelpers.showMessage(getContext(), R.string.license_required);
+                // Re-lock: after a fresh activation the app opens directly.
+                LicensePresenter.instance(getContext()).start(() ->
+                        getViewManager().startView(BrowseView.class));
+            });
+        };
+
+        if (licenseManager.isActivated()) {
+            unlockAndContinue.run();
+        } else {
+            LicensePresenter.instance(getContext()).start(() -> {
+                unlockAndContinue.run();
+            });
         }
     }
 
